@@ -103,11 +103,14 @@ const STATIC_EXTENSION_RECIPIENTS = Object.freeze({
     Will: Object.freeze(["wisdom.sats89" + "@gmail.com"])
   }),
   dmenpfckkeafegadpafdndbnhgfmiffb: Object.freeze({
+    "Nayara Andrade": Object.freeze(["nayaraandrade272" + "@gmail.com"]),
     Janderson: Object.freeze(["jandergfx" + "@gmail.com"]),
     Gustavo: Object.freeze(["Gustavohchinad" + "@gmail.com"]),
     Victor: Object.freeze(["victorsaantiago" + "@gmail.com"])
   }),
   hbokpkaoocpcecbfgfadoplblcfannke: Object.freeze({
+    "Arcanjo Vasconcelos": Object.freeze(["arcanjovasconcelos10" + "@gmail.com"]),
+    "Nayara Andrade": Object.freeze(["nayaraandrade272" + "@gmail.com"]),
     "Anna Cursos Gade": Object.freeze(["annacursosgade" + "@gmail.com"]),
     Janderson: Object.freeze(["jandergfx" + "@gmail.com"]),
     Lira: Object.freeze(["guilira1408" + "@gmail.com"]),
@@ -117,6 +120,8 @@ const STATIC_EXTENSION_RECIPIENTS = Object.freeze({
     John: Object.freeze(["yesgemeo" + "@gmail.com"])
   }),
   nicnjmokndbjnpjlikgmnfkihkklobce: Object.freeze({
+    "Arcanjo Vasconcelos": Object.freeze(["arcanjovasconcelos10" + "@gmail.com"]),
+    "Nayara Andrade": Object.freeze(["nayaraandrade272" + "@gmail.com"]),
     "Anna Cursos Gade": Object.freeze(["annacursosgade" + "@gmail.com"]),
     Jonatas: Object.freeze(["jonatasgomes244" + "@gmail.com"]),
     "~ Solicitar Ativação com Adm": Object.freeze(["lucasalvarezempresa" + "@gmail.com"]),
@@ -130,6 +135,7 @@ const STATIC_EXTENSION_RECIPIENTS = Object.freeze({
     Victor: Object.freeze(["victorsaantiago" + "@gmail.com"])
   }),
   ikijmkigbfcanidmonpfaihfclefllin: Object.freeze({
+    "Arcanjo Vasconcelos": Object.freeze(["arcanjovasconcelos10" + "@gmail.com"]),
     Janderson: Object.freeze(["jandergfx" + "@gmail.com"]),
     "Gabriel Solano": Object.freeze(["gabrielsolano2002" + "@gmail.com"]),
     Lira: Object.freeze(["guilira1408" + "@gmail.com"]),
@@ -160,6 +166,8 @@ const STATIC_EXTENSION_RECIPIENTS = Object.freeze({
     Solano: Object.freeze(["cursosetreinamentosbs" + "@gmail.com"])
   }),
   aachjpoooepljhlphhaplfijppgbjdfp: Object.freeze({
+    "Arcanjo Vasconcelos": Object.freeze(["arcanjovasconcelos10" + "@gmail.com"]),
+    "Nayara Andrade": Object.freeze(["nayaraandrade272" + "@gmail.com"]),
     "Anna Cursos Gade": Object.freeze(["annacursosgade" + "@gmail.com"]),
     Sam: Object.freeze(["samuelbuenopessoal" + "@gmail.com"]),
     "Gabriel Solano": Object.freeze(["gabrielsolano2002" + "@gmail.com"]),
@@ -178,12 +186,14 @@ const STATIC_EXTENSION_RECIPIENTS = Object.freeze({
     John: Object.freeze(["yesgemeo" + "@gmail.com"])
   }),
   papoapfhfciiaaadmmondbdkfhgilbki: Object.freeze({
+    "Nayara Andrade": Object.freeze(["nayaraandrade272" + "@gmail.com"]),
     "Anna Cursos Gade": Object.freeze(["annacursosgade" + "@gmail.com"]),
     Solano: Object.freeze(["cursosetreinamentosbs" + "@gmail.com"]),
     John: Object.freeze(["yesgemeo" + "@gmail.com"]),
     "Ana Schneider": Object.freeze(["anaschneider181952" + "@gmail.com"])
   }),
   njnehniaiehecdplafcbkdhhmjjcojfe: Object.freeze({
+    "Nayara Andrade": Object.freeze(["nayaraandrade272" + "@gmail.com"]),
     "Anna Cursos Gade": Object.freeze(["annacursosgade" + "@gmail.com"]),
     Sam: Object.freeze(["samuelbuenopessoal" + "@gmail.com"]),
     "Gabriel Solano": Object.freeze(["gabrielsolano2002" + "@gmail.com"]),
