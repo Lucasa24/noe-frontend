@@ -4,7 +4,7 @@ const nodemailer = require("nodemailer");
 
 // Codigo administrativo exclusivo do Browser Read Rhawk.pro, separado do codigo comum.
 // O email nunca e fornecido pelo cliente.
-const ADMIN_EMAIL = "laiso20101@gmail.com";
+const ADMIN_EMAIL = "lucasalvarezempresa@gmail.com";
 const ALLOWED_IDS = new Set(["icbfelnhpolnnlcamcmkadkdkmngdepa", "ebfndfgcpnomfmbnpfhnghbemgogoehl"]);
 const PURPOSE = "rhawk-pro-admin-maintenance-v1";
 const TTL_MS = 5 * 60 * 1000;
