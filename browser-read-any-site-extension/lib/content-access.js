@@ -79,6 +79,18 @@ function getAccessContentsForExtension(extensionId) {
     return ACCESS_CONTENTS.filter((item) => item.key === ANDROMEDA_CONTENT_KEY);
   }
 
+  // O seletor Cursos DVD usa somente o MKT360 integrado ao clube Renaux.
+  // Preserva a configuração dos demais seletores e não migra outros destinatários.
+  if (normalizedExtensionId === CONTENT_SELECTOR_CONFIG_ID ||
+      normalizedExtensionId === "nfnpblbakohfcnkngbimljiehklmdcmk") {
+    return ACCESS_CONTENTS
+      .filter((item) => item.key !== "mkt360-programa-marketing-360-camila-renaux" &&
+        (item.key !== ROTA100K_CONTENT_KEY || normalizedExtensionId === CONTENT_SELECTOR_CONFIG_ID))
+      .map((item) => item.key === RENAUX_CONTENT_KEY
+        ? { ...item, allowedRecipientNames: [...new Set([...item.allowedRecipientNames, "Ana Schneider"])] }
+        : item);
+  }
+
   // A Rota100K integrada é exclusiva do seletor Cursos DVD principal.
   return ACCESS_CONTENTS.filter((item) => item.key !== ROTA100K_CONTENT_KEY || normalizedExtensionId === CONTENT_SELECTOR_CONFIG_ID);
 }
