@@ -42,6 +42,7 @@ const STATIC_EXTENSION_RECIPIENTS = Object.freeze({
     "Anna Cursos Gade": Object.freeze(["annacursosgade" + "@gmail.com"]),
   }),
   kjadaimbcapjhdfeafmopnbfdbgofdko: Object.freeze({
+    "~ Solicitar Ativação com Adm": Object.freeze(["lucasalvarezempresa" + "@gmail.com"]),
     "Anna Cursos Gade": Object.freeze(["annacursosgade" + "@gmail.com"]),
   }),
   [PIXEL_AI_HUB_CONFIG_ID]: Object.freeze({
