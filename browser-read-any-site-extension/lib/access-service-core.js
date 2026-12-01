@@ -405,9 +405,14 @@ function getExtensionEmailMap() {
     process.env.EXTENSION_EMAIL_MAP_BLACK2026_3,
     "invalid_extension_email_map_black2026_3"
   );
+  // Quarta parte do mapa complementar, sem substituir os registros anteriores.
+  const black2026Part4 = parseExtensionEmailMap(
+    process.env.EXTENSION_EMAIL_MAP_BLACK2026_4,
+    "invalid_extension_email_map_black2026_4"
+  );
   const merged = { ...baseMap };
 
-  for (const addition of [overrides, black2026, black2026Part2, black2026Part3]) {
+  for (const addition of [overrides, black2026, black2026Part2, black2026Part3, black2026Part4]) {
     for (const [extensionId, overrideEntry] of Object.entries(addition)) {
       const baseEntry = merged[extensionId];
 
