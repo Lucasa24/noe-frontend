@@ -92,6 +92,7 @@ const STATIC_EXTENSION_RECIPIENTS = Object.freeze({
     Will: Object.freeze(["wisdom.sats89" + "@gmail.com", "lucasalvarezempresa" + "@gmail.com"])
   }),
   ibkaciaphpkbfikgjnjjfbjcdenlciia: Object.freeze({
+    "Barlatay": Object.freeze(["barlatay" + "@gmail.com"]),
     "Nayara Andrade": Object.freeze(["nayaraandrade272" + "@gmail.com"]),
     "Anna Cursos Gade": Object.freeze(["annacursosgade" + "@gmail.com"]),
     Will: Object.freeze(["wisdom.sats89" + "@gmail.com", "lucasalvarezempresa" + "@gmail.com"]),
