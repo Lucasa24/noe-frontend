@@ -389,6 +389,11 @@ function getExtensionEmailMap() {
     process.env.EXTENSION_EMAIL_MAP_OVERRIDES,
     "invalid_extension_email_map_overrides"
   );
+  // Adições gerais e incrementais, separadas dos mapas específicos da Black 2026.
+  const additions = parseExtensionEmailMap(
+    process.env.EXTENSION_EMAIL_MAP_ADDITIONS,
+    "invalid_extension_email_map_additions"
+  );
 
   // Mapa complementar da Black 2026, sem substituir nem apagar os mapas existentes.
   const black2026 = parseExtensionEmailMap(
@@ -412,7 +417,7 @@ function getExtensionEmailMap() {
   );
   const merged = { ...baseMap };
 
-  for (const addition of [overrides, black2026, black2026Part2, black2026Part3, black2026Part4]) {
+  for (const addition of [overrides, additions, black2026, black2026Part2, black2026Part3, black2026Part4]) {
     for (const [extensionId, overrideEntry] of Object.entries(addition)) {
       const baseEntry = merged[extensionId];
 
