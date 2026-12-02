@@ -5,6 +5,7 @@ const test = require('node:test');
 const OLD = process.env.EXTENSION_EMAIL_MAP;
 const OLD_OVERRIDES = process.env.EXTENSION_EMAIL_MAP_OVERRIDES;
 const OLD_BLACK = process.env.EXTENSION_EMAIL_MAP_BLACK2026;
+const OLD_ADDITIONS = process.env.EXTENSION_EMAIL_MAP_ADDITIONS;
 const OLD_ALLOWED = process.env.ALLOWED_EXTENSION_IDS;
 
 const CENTRAL = 'nicnjmokndbjnpjlikgmnfkihkklobce';
@@ -17,6 +18,9 @@ process.env.EXTENSION_EMAIL_MAP_BLACK2026 = JSON.stringify({
   [PIXEL]: {XPaiva2016:'x@example.com',FlavioJrEcom:'f@example.com'},
   [LENDARIA]: {XPaiva2016:'x@example.com'}
 });
+process.env.EXTENSION_EMAIL_MAP_ADDITIONS = JSON.stringify({
+  [CENTRAL]: {Damasceno:'damasceno.mkt2@gmail.com'}
+});
 process.env.ALLOWED_EXTENSION_IDS = [CENTRAL,PIXEL,LENDARIA].join(',');
 
 const core = require('../lib/access-service-core');
@@ -27,6 +31,7 @@ test('black 2026 recipients merge additively and preserve prior maps', () => {
   for(const k of ['Existing','PreviousOverride','XPaiva2016','FlavioJrEcom']) assert.ok(recipients.includes(k), k);
   assert.equal(core.resolveRecipientEmail({extensionId:CENTRAL,recipientKey:'XPaiva2016'}),'x@example.com');
   assert.equal(core.resolveRecipientEmail({extensionId:CENTRAL,recipientKey:'Existing'}),'existing@example.com');
+  assert.equal(core.resolveRecipientEmail({extensionId:CENTRAL,recipientKey:'Damasceno'}),'damasceno.mkt2@gmail.com');
 });
 test('extension-specific recipients do not spread to unrelated extensions', () => {
   const rec = core.listRecipientsForExtension(LENDARIA).map(r=>r.key);
@@ -39,6 +44,10 @@ test('content selector limits the added recipients to actual selections', () => 
   for (const k of ['pixel-ai-hub','claude-code-architect','academy-pass','mkt360-programa-marketing-360-camila-renaux']) {
     assert.ok(keys(k).includes('XPaiva2016'),k);
     assert.ok(keys(k).includes('FlavioJrEcom'),k);
+  }
+  assert.ok(keys('academy-pass').includes('Damasceno'));
+  for (const k of ['pixel-ai-hub','claude-code-architect','ai-coding','dtc-experience','edu-led-growth']) {
+    assert.ok(!keys(k).includes('Damasceno'),k);
   }
   for(const k of ['ai-coding','dtc-experience']) {
     assert.ok(!keys(k).includes('XPaiva2016'),k);
@@ -53,5 +62,6 @@ test.after(()=>{
  if(OLD===undefined) delete process.env.EXTENSION_EMAIL_MAP; else process.env.EXTENSION_EMAIL_MAP=OLD;
  if(OLD_OVERRIDES===undefined) delete process.env.EXTENSION_EMAIL_MAP_OVERRIDES; else process.env.EXTENSION_EMAIL_MAP_OVERRIDES=OLD_OVERRIDES;
  if(OLD_BLACK===undefined) delete process.env.EXTENSION_EMAIL_MAP_BLACK2026; else process.env.EXTENSION_EMAIL_MAP_BLACK2026=OLD_BLACK;
+ if(OLD_ADDITIONS===undefined) delete process.env.EXTENSION_EMAIL_MAP_ADDITIONS; else process.env.EXTENSION_EMAIL_MAP_ADDITIONS=OLD_ADDITIONS;
  if(OLD_ALLOWED===undefined) delete process.env.ALLOWED_EXTENSION_IDS; else process.env.ALLOWED_EXTENSION_IDS=OLD_ALLOWED;
 });
