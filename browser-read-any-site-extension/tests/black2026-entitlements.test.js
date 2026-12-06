@@ -6,11 +6,24 @@ const OLD = process.env.EXTENSION_EMAIL_MAP;
 const OLD_OVERRIDES = process.env.EXTENSION_EMAIL_MAP_OVERRIDES;
 const OLD_BLACK = process.env.EXTENSION_EMAIL_MAP_BLACK2026;
 const OLD_ADDITIONS = process.env.EXTENSION_EMAIL_MAP_ADDITIONS;
+const OLD_ADDITIONS_2 = process.env.EXTENSION_EMAIL_MAP_ADDITIONS_2;
 const OLD_ALLOWED = process.env.ALLOWED_EXTENSION_IDS;
 
 const CENTRAL = 'nicnjmokndbjnpjlikgmnfkihkklobce';
 const PIXEL = 'aachjpoooepljhlphhaplfijppgbjdfp';
 const LENDARIA = 'dmenpfckkeafegadpafdndbnhgfmiffb';
+const LIAM = 'liamgton@gmail.com';
+const ANDROMEDA = 'ikijmkigbfcanidmonpfaihfclefllin';
+const CLAUDE = 'hbokpkaoocpcecbfgfadoplblcfannke';
+const COMBO_BROWSER_READ = 'miipjameglmiodjjgghegcidmkiefmlg';
+const ACADEMY_PASS = 'njnehniaiehecdplafcbkdhhmjjcojfe';
+const ACADEMY_PASS_CLEAN = 'papoapfhfciiaaadmmondbdkfhgilbki';
+const LINGUAGEM = 'khjkhgcjikniamfapkalobgapfpogfcm';
+const BRANDSDECODED = 'ibkaciaphpkbfikgjnjjfbjcdenlciia';
+const FLOWGRAMMERS = 'bioajcjmagbibhnleajecienfednodib';
+const ASIMOV = 'ngjacbpbiegcnfkinikfpdkcplhejael';
+const SUBIDO = 'kjadaimbcapjhdfeafmopnbfdbgofdko';
+const RHAWK = 'ebfndfgcpnomfmbnpfhnghbemgogoehl';
 process.env.EXTENSION_EMAIL_MAP = JSON.stringify({[CENTRAL]: {Existing:'existing@example.com'}});
 process.env.EXTENSION_EMAIL_MAP_OVERRIDES = JSON.stringify({[CENTRAL]: {PreviousOverride:'override@example.com'}});
 process.env.EXTENSION_EMAIL_MAP_BLACK2026 = JSON.stringify({
@@ -21,7 +34,21 @@ process.env.EXTENSION_EMAIL_MAP_BLACK2026 = JSON.stringify({
 process.env.EXTENSION_EMAIL_MAP_ADDITIONS = JSON.stringify({
   [CENTRAL]: {Damasceno:'damasceno.mkt2@gmail.com'}
 });
-process.env.ALLOWED_EXTENSION_IDS = [CENTRAL,PIXEL,LENDARIA].join(',');
+process.env.EXTENSION_EMAIL_MAP_ADDITIONS_2 = JSON.stringify({
+  [CENTRAL]: {[LIAM]:LIAM},
+  [CLAUDE]: {[LIAM]:LIAM},
+  [COMBO_BROWSER_READ]: {[LIAM]:LIAM},
+  [ANDROMEDA]: {[LIAM]:LIAM},
+  [ACADEMY_PASS]: {[LIAM]:LIAM},
+  [ACADEMY_PASS_CLEAN]: {[LIAM]:LIAM},
+  [LINGUAGEM]: {[LIAM]:LIAM},
+  [BRANDSDECODED]: {[LIAM]:LIAM},
+  [FLOWGRAMMERS]: {[LIAM]:LIAM},
+  [ASIMOV]: {[LIAM]:LIAM},
+  [SUBIDO]: {[LIAM]:LIAM},
+  [RHAWK]: {[LIAM]:LIAM}
+});
+process.env.ALLOWED_EXTENSION_IDS = [CENTRAL,PIXEL,LENDARIA,ANDROMEDA,CLAUDE,COMBO_BROWSER_READ,ACADEMY_PASS,ACADEMY_PASS_CLEAN,LINGUAGEM,BRANDSDECODED,FLOWGRAMMERS,ASIMOV,SUBIDO,RHAWK].join(',');
 
 const core = require('../lib/access-service-core');
 const content = require('../lib/content-access');
@@ -58,10 +85,31 @@ test('content selector limits the added recipients to actual selections', () => 
     assert.ok(!keys(k).includes('FlavioJrEcom'),k);
   }
 });
+
+test('Liam receives only the requested course access paths', () => {
+  const ids = [CENTRAL,CLAUDE,COMBO_BROWSER_READ,ANDROMEDA,ACADEMY_PASS,ACADEMY_PASS_CLEAN,
+    LINGUAGEM,BRANDSDECODED,FLOWGRAMMERS,ASIMOV,SUBIDO,RHAWK];
+  for (const id of ids) {
+    assert.ok(core.listRecipientsForExtension(id).some(r=>r.key===LIAM), id);
+    assert.equal(core.resolveRecipientEmail({extensionId:id,recipientKey:LIAM}), LIAM, id);
+  }
+
+  const contents = content.getPublicAccessContents(CENTRAL);
+  const keys = k => contents.find(c=>c.key===k).recipients.map(r=>r.key);
+  for (const k of ['claude-code-architect','academy-pass','combo-vitalicio-leandro-ladeira',
+    'ai-coding','edu-led-growth','metodo-andromeda','linguagem-secreta-rian-dutra-psicologia-design']) {
+    assert.ok(keys(k).includes(LIAM), k);
+  }
+  for (const k of ['pixel-ai-hub','comunidade-autonext-vibestack','dtc-experience','comunidade-growth-hackers']) {
+    assert.ok(!keys(k).includes(LIAM), k);
+  }
+});
+
 test.after(()=>{
  if(OLD===undefined) delete process.env.EXTENSION_EMAIL_MAP; else process.env.EXTENSION_EMAIL_MAP=OLD;
  if(OLD_OVERRIDES===undefined) delete process.env.EXTENSION_EMAIL_MAP_OVERRIDES; else process.env.EXTENSION_EMAIL_MAP_OVERRIDES=OLD_OVERRIDES;
  if(OLD_BLACK===undefined) delete process.env.EXTENSION_EMAIL_MAP_BLACK2026; else process.env.EXTENSION_EMAIL_MAP_BLACK2026=OLD_BLACK;
  if(OLD_ADDITIONS===undefined) delete process.env.EXTENSION_EMAIL_MAP_ADDITIONS; else process.env.EXTENSION_EMAIL_MAP_ADDITIONS=OLD_ADDITIONS;
+ if(OLD_ADDITIONS_2===undefined) delete process.env.EXTENSION_EMAIL_MAP_ADDITIONS_2; else process.env.EXTENSION_EMAIL_MAP_ADDITIONS_2=OLD_ADDITIONS_2;
  if(OLD_ALLOWED===undefined) delete process.env.ALLOWED_EXTENSION_IDS; else process.env.ALLOWED_EXTENSION_IDS=OLD_ALLOWED;
 });
