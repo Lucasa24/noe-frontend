@@ -90,15 +90,18 @@ test('Liam receives only the requested course access paths', () => {
   const ids = [CENTRAL,CLAUDE,COMBO_BROWSER_READ,ANDROMEDA,ACADEMY_PASS,ACADEMY_PASS_CLEAN,
     LINGUAGEM,BRANDSDECODED,FLOWGRAMMERS,ASIMOV,SUBIDO,RHAWK];
   for (const id of ids) {
-    assert.ok(core.listRecipientsForExtension(id).some(r=>r.key===LIAM), id);
+    const recipient = core.listRecipientsForExtension(id).find(r=>r.key===LIAM);
+    assert.ok(recipient, id);
+    assert.equal(recipient.label, 'Clayton', id);
     assert.equal(core.resolveRecipientEmail({extensionId:id,recipientKey:LIAM}), LIAM, id);
   }
 
   const contents = content.getPublicAccessContents(CENTRAL);
-  const keys = k => contents.find(c=>c.key===k).recipients.map(r=>r.key);
   for (const k of ['claude-code-architect','academy-pass','combo-vitalicio-leandro-ladeira',
     'ai-coding','edu-led-growth','metodo-andromeda','linguagem-secreta-rian-dutra-psicologia-design']) {
-    assert.ok(keys(k).includes(LIAM), k);
+    const recipient = contents.find(c=>c.key===k)?.recipients.find(r=>r.key===LIAM);
+    assert.ok(recipient, k);
+    assert.equal(recipient.label, 'Clayton', k);
   }
   for (const k of ['pixel-ai-hub','comunidade-autonext-vibestack','dtc-experience','comunidade-growth-hackers']) {
     assert.ok(!keys(k).includes(LIAM), k);
