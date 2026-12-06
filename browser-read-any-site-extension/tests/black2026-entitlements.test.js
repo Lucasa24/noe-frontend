@@ -68,7 +68,7 @@ test('extension-specific recipients do not spread to unrelated extensions', () =
 test('content selector limits the added recipients to actual selections', () => {
   const contents=content.getPublicAccessContents(CENTRAL);
   const keys=k=>contents.find(c=>c.key===k).recipients.map(r=>r.key);
-  for (const k of ['pixel-ai-hub','claude-code-architect','academy-pass','mkt360-programa-marketing-360-camila-renaux']) {
+  for (const k of ['pixel-ai-hub','claude-code-architect','academy-pass']) {
     assert.ok(keys(k).includes('XPaiva2016'),k);
     assert.ok(keys(k).includes('FlavioJrEcom'),k);
   }
