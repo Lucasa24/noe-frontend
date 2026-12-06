@@ -132,6 +132,15 @@ function resolveRecipientTargets({ extensionId, fallbackEmail, recipientKey }) {
   throw createError("extension_email_not_configured", 400);
 }
 
+const RECIPIENT_DISPLAY_NAMES = Object.freeze({
+  "liamgton@gmail.com": "Clayton"
+});
+
+function getRecipientDisplayName(recipientKey) {
+  const key = String(recipientKey || "").trim();
+  return RECIPIENT_DISPLAY_NAMES[key.toLowerCase()] || key;
+}
+
 function listRecipientsForExtension(extensionId) {
   const normalizedExtensionId = String(extensionId || "").trim();
   assertAllowedExtension(normalizedExtensionId);
@@ -143,17 +152,17 @@ function listRecipientsForExtension(extensionId) {
   const extra = getAdditionalRecipientEntries(configExtensionId);
   const extraKeys = Object.keys(extra).filter((key) => normalizeRecipientList(extra[key]).length > 0);
   if (!entry) {
-    if (extraKeys.length) return extraKeys.map((key) => ({ key, label: key }));
+    if (extraKeys.length) return extraKeys.map((key) => ({ key, label: getRecipientDisplayName(key) }));
     throw createError("extension_email_not_configured", 400);
   }
 
   if (typeof entry === "string") {
-    return extraKeys.map((key) => ({ key, label: key }));
+    return extraKeys.map((key) => ({ key, label: getRecipientDisplayName(key) }));
   }
 
   if (typeof entry === "object" && !Array.isArray(entry)) {
     return [...new Set([...Object.keys(entry).filter((key) => normalizeRecipientList(entry[key]).length > 0), ...extraKeys])]
-      .map((key) => ({ key, label: key }));
+      .map((key) => ({ key, label: getRecipientDisplayName(key) }));
   }
 
   throw createError("invalid_extension_email_map", 500);
