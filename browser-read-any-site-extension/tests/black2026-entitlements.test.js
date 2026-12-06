@@ -104,7 +104,7 @@ test('Liam receives only the requested course access paths', () => {
     assert.equal(recipient.label, 'Clayton', k);
   }
   for (const k of ['pixel-ai-hub','comunidade-autonext-vibestack','dtc-experience','comunidade-growth-hackers']) {
-    assert.ok(!keys(k).includes(LIAM), k);
+    assert.ok(!contents.find(c=>c.key===k)?.recipients.some(r=>r.key===LIAM), k);
   }
 });
 
