@@ -35,6 +35,17 @@ const BROWSER_READ_BILLING_PROFILES = Object.freeze({
 // Regras globais por e-mail: aplicadas automaticamente em TODAS as extensões
 // onde o destinatário existir no EXTENSION_EMAIL_MAP.
 const GLOBAL_EMAIL_BILLING_PROFILES = Object.freeze({
+  "lfranklimvieira27@gmail.com": Object.freeze({
+    email: "lfranklimvieira27@gmail.com",
+    billingKey: "lfranklimvieira27@gmail.com",
+    recurring: true,
+    startDate: "2026-12-05",
+    monthlyPrice: "R$ 47,00",
+    chargeAmountCents: 4700,
+    sharedPaymentExtensionIds: Object.freeze(["ikijmkigbfcanidmonpfaihfclefllin","kdiclmpfoijaodmpobpfnakglkpclijl","kjclfjfidoohlndnjldcbcjomjlcgicd","papoapfhfciiaaadmmondbdkfhgilbki","njnehniaiehecdplafcbkdhhmjjcojfe","dmenpfckkeafegadpafdndbnhgfmiffb","jncbkkimmoapjemleedmklnlgiioiffj","ocnhopnkhbkgknjhpfcmbihmialpjboj","gklblkkcpmbmnnmjclppoldcdbimoafc","kjlkomgkandjgpmecnfnindkkgdjadpe","ibkaciaphpkbfikgjnjjfbjcdenlciia","ebfndfgcpnomfmbnpfhnghbemgogoehl","bioajcjmagbibhnleajecienfednodib","kjadaimbcapjhdfeafmopnbfdbgofdko","nicnjmokndbjnpjlikgmnfkihkklobce","ngjacbpbiegcnfkinikfpdkcplhejael","aachjpoooepljhlphhaplfijppgbjdfp","khjkhgcjikniamfapkalobgapfpogfcm","pecillnjjgjhippgfhankonbmnogohol","hbokpkaoocpcecbfgfadoplblcfannke","nfnpblbakohfcnkngbimljiehklmdcmk","miipjameglmiodjjgghegcidmkiefmlg","icbfelnhpolnnlcamcmkadkdkmngdepa"]),
+    supportEmail: "caixa" + "@mentorxlab.com",
+    supportWhatsApp: "http://wa.me/5591984272483?text=Ol%C3%A1,%20gostaria%20de%20consultar%20as%20op%C3%A7%C3%B5es%20de%20parcelamento%20do%20Plano%20D.....V.....D%205"
+  }),
   "drivecursos@proton.me": Object.freeze({
     email: "drivecursos@proton.me",
     billingKey: "drivecursos@proton.me",
