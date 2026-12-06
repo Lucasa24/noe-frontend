@@ -79,6 +79,14 @@ function resolveRecipientTargets({ extensionId, fallbackEmail, recipientKey }) {
   const normalizedExtensionId = String(extensionId || "").trim();
   const configExtensionId = resolveExtensionConfigId(normalizedExtensionId);
   const entry = mapping[configExtensionId];
+  const extra = getAdditionalRecipientEntries(configExtensionId);
+  const selected = String(recipientKey || "").trim();
+  // Explicit named additions must never overwrite an existing named recipient.
+  if (selected && Object.prototype.hasOwnProperty.call(extra, selected) &&
+      !(entry && typeof entry === "object" && Object.prototype.hasOwnProperty.call(entry, selected))) {
+    const targets = normalizeRecipientList(extra[selected]);
+    if (targets.length) return targets;
+  }
 
   if (entry) {
     if (typeof entry === "string") {
@@ -132,17 +140,19 @@ function listRecipientsForExtension(extensionId) {
   const configExtensionId = resolveExtensionConfigId(normalizedExtensionId);
   const entry = mapping[configExtensionId];
 
+  const extra = getAdditionalRecipientEntries(configExtensionId);
+  const extraKeys = Object.keys(extra).filter((key) => normalizeRecipientList(extra[key]).length > 0);
   if (!entry) {
+    if (extraKeys.length) return extraKeys.map((key) => ({ key, label: key }));
     throw createError("extension_email_not_configured", 400);
   }
 
   if (typeof entry === "string") {
-    return [];
+    return extraKeys.map((key) => ({ key, label: key }));
   }
 
   if (typeof entry === "object" && !Array.isArray(entry)) {
-    return Object.keys(entry)
-      .filter((key) => normalizeRecipientList(entry[key]).length > 0)
+    return [...new Set([...Object.keys(entry).filter((key) => normalizeRecipientList(entry[key]).length > 0), ...extraKeys])]
       .map((key) => ({ key, label: key }));
   }
 
@@ -381,6 +391,13 @@ function resolveAuthorizationExtensionId(extensionId) {
 function resolveExtensionConfigId(extensionId) {
   const normalizedExtensionId = String(extensionId || "").trim();
   return EXTENSION_CONFIG_ID_ALIASES[normalizedExtensionId] || normalizedExtensionId;
+}
+
+// Keep incremental recipients separate so legacy scalar mappings are never replaced.
+function getAdditionalRecipientEntries(extensionId) {
+  const map = parseExtensionEmailMap(process.env.EXTENSION_EMAIL_MAP_ADDITIONS_2, "invalid_extension_email_map_additions_2");
+  const entry = map[extensionId];
+  return entry && typeof entry === "object" && !Array.isArray(entry) ? entry : {};
 }
 
 function getExtensionEmailMap() {
