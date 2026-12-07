@@ -134,7 +134,8 @@ function resolveRecipientTargets({ extensionId, fallbackEmail, recipientKey }) {
 }
 
 const RECIPIENT_DISPLAY_NAMES = Object.freeze({
-  "liamgton@gmail.com": "Clayton"
+  "liamgton@gmail.com": "Clayton",
+  "ramondepicos@gmail.com": "Ramon"
 });
 
 function getRecipientDisplayName(recipientKey) {
@@ -411,9 +412,15 @@ function resolveExtensionConfigId(extensionId) {
 
 // Keep incremental recipients separate so legacy scalar mappings are never replaced.
 function getAdditionalRecipientEntries(extensionId) {
-  const map = parseExtensionEmailMap(process.env.EXTENSION_EMAIL_MAP_ADDITIONS_2, "invalid_extension_email_map_additions_2");
-  const entry = map[extensionId];
-  return entry && typeof entry === "object" && !Array.isArray(entry) ? entry : {};
+  const maps = [
+    parseExtensionEmailMap(process.env.EXTENSION_EMAIL_MAP_ADDITIONS_3, "invalid_extension_email_map_additions_3"),
+    parseExtensionEmailMap(process.env.EXTENSION_EMAIL_MAP_ADDITIONS_2, "invalid_extension_email_map_additions_2")
+  ];
+  // Existing entries win over subsequent incremental maps.
+  return Object.assign({}, ...maps.map(map => {
+    const entry = map[extensionId];
+    return entry && typeof entry === "object" && !Array.isArray(entry) ? entry : {};
+  }));
 }
 
 function getExtensionEmailMap() {

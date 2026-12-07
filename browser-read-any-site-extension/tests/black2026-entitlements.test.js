@@ -9,6 +9,7 @@ const OLD_OVERRIDES = process.env.EXTENSION_EMAIL_MAP_OVERRIDES;
 const OLD_BLACK = process.env.EXTENSION_EMAIL_MAP_BLACK2026;
 const OLD_ADDITIONS = process.env.EXTENSION_EMAIL_MAP_ADDITIONS;
 const OLD_ADDITIONS_2 = process.env.EXTENSION_EMAIL_MAP_ADDITIONS_2;
+const OLD_ADDITIONS_3 = process.env.EXTENSION_EMAIL_MAP_ADDITIONS_3;
 const OLD_ALLOWED = process.env.ALLOWED_EXTENSION_IDS;
 const OLD_SIGNING_SECRET = process.env.SIGNING_SECRET;
 
@@ -52,6 +53,9 @@ process.env.EXTENSION_EMAIL_MAP_ADDITIONS_2 = JSON.stringify({
 });
 process.env.ALLOWED_EXTENSION_IDS = [CENTRAL,PIXEL,LENDARIA,CLAUDE,COMBO_BROWSER_READ,ACADEMY_PASS,ACADEMY_PASS_CLEAN,LINGUAGEM,BRANDSDECODED,FLOWGRAMMERS,ASIMOV,SUBIDO,RHAWK].join(',');
 
+const RAMON = 'ramondepicos@gmail.com';
+const RAMON_IDS = ["nicnjmokndbjnpjlikgmnfkihkklobce","aachjpoooepljhlphhaplfijppgbjdfp","njnehniaiehecdplafcbkdhhmjjcojfe","papoapfhfciiaaadmmondbdkfhgilbki","miipjameglmiodjjgghegcidmkiefmlg","khjkhgcjikniamfapkalobgapfpogfcm","ibkaciaphpkbfikgjnjjfbjcdenlciia","ngjacbpbiegcnfkinikfpdkcplhejael","kjadaimbcapjhdfeafmopnbfdbgofdko","ebfndfgcpnomfmbnpfhnghbemgogoehl","pecillnjjgjhippgfhankonbmnogohol"];
+process.env.EXTENSION_EMAIL_MAP_ADDITIONS_3 = JSON.stringify({"nicnjmokndbjnpjlikgmnfkihkklobce":{"ramondepicos@gmail.com":"ramondepicos@gmail.com"},"aachjpoooepljhlphhaplfijppgbjdfp":{"ramondepicos@gmail.com":"ramondepicos@gmail.com"},"njnehniaiehecdplafcbkdhhmjjcojfe":{"ramondepicos@gmail.com":"ramondepicos@gmail.com"},"papoapfhfciiaaadmmondbdkfhgilbki":{"ramondepicos@gmail.com":"ramondepicos@gmail.com"},"miipjameglmiodjjgghegcidmkiefmlg":{"ramondepicos@gmail.com":"ramondepicos@gmail.com"},"khjkhgcjikniamfapkalobgapfpogfcm":{"ramondepicos@gmail.com":"ramondepicos@gmail.com"},"ibkaciaphpkbfikgjnjjfbjcdenlciia":{"ramondepicos@gmail.com":"ramondepicos@gmail.com"},"ngjacbpbiegcnfkinikfpdkcplhejael":{"ramondepicos@gmail.com":"ramondepicos@gmail.com"},"kjadaimbcapjhdfeafmopnbfdbgofdko":{"ramondepicos@gmail.com":"ramondepicos@gmail.com"},"ebfndfgcpnomfmbnpfhnghbemgogoehl":{"ramondepicos@gmail.com":"ramondepicos@gmail.com"},"pecillnjjgjhippgfhankonbmnogohol":{"ramondepicos@gmail.com":"ramondepicos@gmail.com"}});
 const core = require('../lib/access-service-core');
 const content = require('../lib/content-access');
 
@@ -165,12 +169,36 @@ test('Método Andromeda is fully retired from selector, recipients and authoriza
   assert.ok(!extensionConfig.includes(ANDROMEDA));
 });
 
+test('Ramon keeps the requested scope and recipient display name', () => {
+  const renaux = 'pecillnjjgjhippgfhankonbmnogohol';
+  const oldAllowed = process.env.ALLOWED_EXTENSION_IDS;
+  process.env.ALLOWED_EXTENSION_IDS = [oldAllowed,renaux].join(',');
+  try {
+    for (const id of RAMON_IDS) {
+      const recipient = core.listRecipientsForExtension(id).find(r=>r.key===RAMON);
+      assert.equal(recipient?.label, 'Ramon', id);
+      assert.equal(core.resolveRecipientEmail({extensionId:id,recipientKey:RAMON}), RAMON, id);
+    }
+    const contents = content.getPublicAccessContents(CENTRAL);
+    for (const key of ["pixel-ai-hub","academy-pass","combo-vitalicio-leandro-ladeira","edu-led-growth","linguagem-secreta-rian-dutra-psicologia-design","renaux-estrategistas-mkt360"]) {
+      assert.equal(contents.find(c=>c.key===key)?.recipients.find(r=>r.key===RAMON)?.label, 'Ramon', key);
+    }
+    for (const item of contents) {
+      if (!["pixel-ai-hub","academy-pass","combo-vitalicio-leandro-ladeira","edu-led-growth","linguagem-secreta-rian-dutra-psicologia-design","renaux-estrategistas-mkt360","mkt360-programa-marketing-360-camila-renaux"].includes(item.key)) assert.ok(!item.recipients.some(r=>r.key===RAMON), item.key);
+    }
+    assert.equal(content.getPublicAccessContents(renaux)[0]?.recipients.find(r=>r.key===RAMON)?.label,'Ramon');
+  } finally {
+    process.env.ALLOWED_EXTENSION_IDS = oldAllowed;
+  }
+});
+
 test.after(()=>{
  if(OLD===undefined) delete process.env.EXTENSION_EMAIL_MAP; else process.env.EXTENSION_EMAIL_MAP=OLD;
  if(OLD_OVERRIDES===undefined) delete process.env.EXTENSION_EMAIL_MAP_OVERRIDES; else process.env.EXTENSION_EMAIL_MAP_OVERRIDES=OLD_OVERRIDES;
  if(OLD_BLACK===undefined) delete process.env.EXTENSION_EMAIL_MAP_BLACK2026; else process.env.EXTENSION_EMAIL_MAP_BLACK2026=OLD_BLACK;
  if(OLD_ADDITIONS===undefined) delete process.env.EXTENSION_EMAIL_MAP_ADDITIONS; else process.env.EXTENSION_EMAIL_MAP_ADDITIONS=OLD_ADDITIONS;
  if(OLD_ADDITIONS_2===undefined) delete process.env.EXTENSION_EMAIL_MAP_ADDITIONS_2; else process.env.EXTENSION_EMAIL_MAP_ADDITIONS_2=OLD_ADDITIONS_2;
+ if(OLD_ADDITIONS_3===undefined) delete process.env.EXTENSION_EMAIL_MAP_ADDITIONS_3; else process.env.EXTENSION_EMAIL_MAP_ADDITIONS_3=OLD_ADDITIONS_3;
  if(OLD_ALLOWED===undefined) delete process.env.ALLOWED_EXTENSION_IDS; else process.env.ALLOWED_EXTENSION_IDS=OLD_ALLOWED;
  if(OLD_SIGNING_SECRET===undefined) delete process.env.SIGNING_SECRET; else process.env.SIGNING_SECRET=OLD_SIGNING_SECRET;
 });
