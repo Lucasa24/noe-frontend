@@ -1,6 +1,8 @@
 'use strict';
 const assert = require('node:assert/strict');
 const test = require('node:test');
+const fs = require('node:fs');
+const path = require('node:path');
 
 const OLD = process.env.EXTENSION_EMAIL_MAP;
 const OLD_OVERRIDES = process.env.EXTENSION_EMAIL_MAP_OVERRIDES;
@@ -8,6 +10,7 @@ const OLD_BLACK = process.env.EXTENSION_EMAIL_MAP_BLACK2026;
 const OLD_ADDITIONS = process.env.EXTENSION_EMAIL_MAP_ADDITIONS;
 const OLD_ADDITIONS_2 = process.env.EXTENSION_EMAIL_MAP_ADDITIONS_2;
 const OLD_ALLOWED = process.env.ALLOWED_EXTENSION_IDS;
+const OLD_SIGNING_SECRET = process.env.SIGNING_SECRET;
 
 const CENTRAL = 'nicnjmokndbjnpjlikgmnfkihkklobce';
 const PIXEL = 'aachjpoooepljhlphhaplfijppgbjdfp';
@@ -107,7 +110,7 @@ test('Liam receives only the requested course access paths', () => {
   }
 });
 
-test('Método Andromeda is retired from the DVD content selector', () => {
+test('Método Andromeda is fully retired from selector, recipients and authorization', () => {
   assert.equal(content.isContentSelectorEnabled(ANDROMEDA), false);
   assert.deepEqual(content.getPublicAccessContents(ANDROMEDA), []);
 
@@ -121,6 +124,34 @@ test('Método Andromeda is retired from the DVD content selector', () => {
     }),
     ''
   );
+  assert.deepEqual(core.listRecipientsForExtension(ANDROMEDA), []);
+
+  const previousAllowed = process.env.ALLOWED_EXTENSION_IDS;
+  const previousSecret = process.env.SIGNING_SECRET;
+  try {
+    // Mesmo incluído artificialmente na allowlist, o ID aposentado deve ser recusado.
+    process.env.ALLOWED_EXTENSION_IDS = ANDROMEDA;
+    process.env.SIGNING_SECRET = 'retired-extension-test-secret';
+    assert.throws(
+      () => core.createAccessChallenge({
+        extensionId: ANDROMEDA,
+        recipientEmail: LIAM,
+        reason: 'login'
+      }),
+      error => error.message === 'extension_not_allowed'
+    );
+  } finally {
+    if (previousAllowed === undefined) delete process.env.ALLOWED_EXTENSION_IDS;
+    else process.env.ALLOWED_EXTENSION_IDS = previousAllowed;
+    if (previousSecret === undefined) delete process.env.SIGNING_SECRET;
+    else process.env.SIGNING_SECRET = previousSecret;
+  }
+
+  const extensionConfig = fs.readFileSync(
+    path.join(__dirname, '..', 'api', 'extension-config.js'),
+    'utf8'
+  );
+  assert.ok(!extensionConfig.includes(ANDROMEDA));
 });
 
 test.after(()=>{
@@ -130,4 +161,5 @@ test.after(()=>{
  if(OLD_ADDITIONS===undefined) delete process.env.EXTENSION_EMAIL_MAP_ADDITIONS; else process.env.EXTENSION_EMAIL_MAP_ADDITIONS=OLD_ADDITIONS;
  if(OLD_ADDITIONS_2===undefined) delete process.env.EXTENSION_EMAIL_MAP_ADDITIONS_2; else process.env.EXTENSION_EMAIL_MAP_ADDITIONS_2=OLD_ADDITIONS_2;
  if(OLD_ALLOWED===undefined) delete process.env.ALLOWED_EXTENSION_IDS; else process.env.ALLOWED_EXTENSION_IDS=OLD_ALLOWED;
+ if(OLD_SIGNING_SECRET===undefined) delete process.env.SIGNING_SECRET; else process.env.SIGNING_SECRET=OLD_SIGNING_SECRET;
 });

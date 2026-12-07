@@ -14,9 +14,9 @@ const EXTENSION_CONFIG_ID_ALIASES = Object.freeze({
 const EXTENSION_AUTHORIZATION_ID_ALIASES = Object.freeze({
   nfnpblbakohfcnkngbimljiehklmdcmk: "nicnjmokndbjnpjlikgmnfkihkklobce",
   miipjameglmiodjjgghegcidmkiefmlg: "nicnjmokndbjnpjlikgmnfkihkklobce",
-  ikijmkigbfcanidmonpfaihfclefllin: "nicnjmokndbjnpjlikgmnfkihkklobce",
   icbfelnhpolnnlcamcmkadkdkmngdepa: "ebfndfgcpnomfmbnpfhnghbemgogoehl"
 });
+const RETIRED_EXTENSION_IDS = new Set(["ikijmkigbfcanidmonpfaihfclefllin"]);
 const EXTENSION_DISPLAY_NAMES = {
   kdiclmpfoijaodmpobpfnakglkpclijl: "comunidade invictus",
   kjclfjfidoohlndnjldcbcjomjlcgicd: "Formacao pre vendas diamond",
@@ -37,7 +37,6 @@ const EXTENSION_DISPLAY_NAMES = {
   nfnpblbakohfcnkngbimljiehklmdcmk: "CURSOS - DVD",
   miipjameglmiodjjgghegcidmkiefmlg: "Browser Read v1.3.33 — Combo Vitalicio",
   ngjacbpbiegcnfkinikfpdkcplhejael: "Asimov",
-  ikijmkigbfcanidmonpfaihfclefllin: "MÉTODO ANDRÔMEDA",
   aachjpoooepljhlphhaplfijppgbjdfp: "PIXEL AI HUB",
   khjkhgcjikniamfapkalobgapfpogfcm: "Linguagem Secreta",
   pecillnjjgjhippgfhankonbmnogohol: "Renaux - ESTRATEGISTAS - MKT360"
@@ -370,6 +369,13 @@ function assertSigningSecret() {
 }
 
 function assertAllowedExtension(extensionId) {
+  const normalizedExtensionId = String(extensionId || "").trim();
+
+  // Extensão dedicada ao Método Andrômeda: aposentada em todos os fluxos de autorização.
+  if (RETIRED_EXTENSION_IDS.has(normalizedExtensionId)) {
+    throw createError("extension_not_allowed", 403);
+  }
+
   const allowList = String(process.env.ALLOWED_EXTENSION_IDS || "")
     .split(",")
     .map((item) => item.trim())
@@ -379,7 +385,6 @@ function assertAllowedExtension(extensionId) {
     return;
   }
 
-  const normalizedExtensionId = String(extensionId || "").trim();
   const configExtensionId = resolveExtensionConfigId(normalizedExtensionId);
   const authorizationExtensionId = resolveAuthorizationExtensionId(normalizedExtensionId);
 
