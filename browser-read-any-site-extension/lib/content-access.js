@@ -104,8 +104,7 @@ function getContentSelectorConfigId(extensionId, contentKey = "") {
   }
 
   if (normalizedExtensionId === LINGUAGEM_SECRETA_BROWSER_READ_RUNTIME_ID ||
-      normalizedExtensionId === RENAUX_BROWSER_READ_RUNTIME_ID ||
-      ) {
+      normalizedExtensionId === RENAUX_BROWSER_READ_RUNTIME_ID) {
     return normalizedExtensionId;
   }
 
