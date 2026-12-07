@@ -8,8 +8,6 @@ const LINGUAGEM_SECRETA_BROWSER_READ_RUNTIME_ID = "khjkhgcjikniamfapkalobgapfpog
 const LINGUAGEM_SECRETA_CONTENT_KEY = "linguagem-secreta-rian-dutra-psicologia-design";
 const RENAUX_BROWSER_READ_RUNTIME_ID = "pecillnjjgjhippgfhankonbmnogohol";
 const RENAUX_CONTENT_KEY = "renaux-estrategistas-mkt360";
-const ANDROMEDA_BROWSER_READ_RUNTIME_ID = "ikijmkigbfcanidmonpfaihfclefllin";
-const ANDROMEDA_CONTENT_KEY = "metodo-andromeda";
 const CONTENT_SELECTOR_EXTENSION_IDS = new Set([
   CONTENT_SELECTOR_CONFIG_ID,
   "nfnpblbakohfcnkngbimljiehklmdcmk",
@@ -19,7 +17,6 @@ const CONTENT_SELECTOR_EXTENSION_IDS = new Set([
   COMBO_BROWSER_READ_RUNTIME_ID,
   LINGUAGEM_SECRETA_BROWSER_READ_RUNTIME_ID,
   RENAUX_BROWSER_READ_RUNTIME_ID,
-  ANDROMEDA_BROWSER_READ_RUNTIME_ID
 ]);
 
 const ACCESS_CONTENTS = [
@@ -42,7 +39,6 @@ const ACCESS_CONTENTS = [
   { key: "combo-vitalicio-leandro-ladeira", label: "COMBO VITALICIO", url: "https://hotmart.com/pt-br/club/", allowedRecipientNames: ["Palacio", "Gabriel Solano", "Moisés", "~ Solicitar Ativação com Adm", "Victor", "Eduardo", "Euzebio Rodrigues", "Ponteiroos", "Michel Borguinhon", "Adbox Ideias", "Ruan Malta", "Anna Cursos Gade", "Gino Palma Jr.", "Higor A7X", "Arcanjo Vasconcelos", "Nayara Andrade", "Barlatay", "Rafael Cruz", "Inova Produtos", "liamgton@gmail.com"] },
   { key: "ai-coding", label: "AI CODING", url: "https://app.hub.la/m/vNGHcQ35ONNqWKbIFcEw", allowedRecipientNames: ["~ Solicitar Ativação com Adm", "John", "FlavioJrEcom", "Ponteiroos", "Euzebio Rodrigues", "Higor A7X", "Gino Palma Jr.", "liamgton@gmail.com"] },
   { key: "edu-led-growth", label: "EDU-LED GROWTH", url: "https://hotmart.com/pt-br/club/full-stack-marketing/", allowedRecipientNames: ["Gabriel Solano", "Moisés", "~ Solicitar Ativação com Adm", "Victor", "Euzebio Rodrigues", "Ruan Malta", "Anna Cursos Gade", "Higor A7X", "liamgton@gmail.com"] },
-  { key: "metodo-andromeda", label: "MÉTODO ANDRÔMEDA", url: "https://hotmart.com/pt-br/club/metodo-aureo", allowedRecipientNames: ["~ Solicitar Ativação com Adm", "Janderson", "Gabriel Solano", "Lira", "Moisés", "Daniel Lins", "John", "Arcanjo Vasconcelos", "liamgton@gmail.com"] },
   { key: "comunidade-autonext-vibestack", label: "COMUNIDADE AUTONEXT & VIBESTACK", allowedRecipientNames: ["Gabriel Solano", "Daniel Lins", "~ Solicitar Ativação com Adm", "Solano", "John", "Victor"] },
   { key: "linguagem-secreta-rian-dutra-psicologia-design", label: "Linguagem Secreta", url: "https://area.angulor.com/en/club/angulor/products/6716542", allowedRecipientNames: ["Daniel Lins", "Jonatas Gomes", "~ Solicitar Ativação com Adm", "Euzebio Rodrigues", "Michel", "Ruan Malta", "Gino Palma Jr.", "Barlatay", "liamgton@gmail.com"] },
   { key: "renaux-estrategistas-mkt360", label: "Renaux - ESTRATEGISTAS - MKT360", url: "https://hotmart.com/pt-br/club/camila-renaux/", allowedRecipientNames: ["Jonatas", "~ Solicitar Ativação com Adm"] },
@@ -73,10 +69,6 @@ function getAccessContentsForExtension(extensionId) {
 
   if (normalizedExtensionId === RENAUX_BROWSER_READ_RUNTIME_ID) {
     return ACCESS_CONTENTS.filter((item) => item.key === RENAUX_CONTENT_KEY);
-  }
-
-  if (normalizedExtensionId === ANDROMEDA_BROWSER_READ_RUNTIME_ID) {
-    return ACCESS_CONTENTS.filter((item) => item.key === ANDROMEDA_CONTENT_KEY);
   }
 
   // O seletor Cursos DVD usa somente o MKT360 integrado ao clube Renaux.
@@ -113,7 +105,7 @@ function getContentSelectorConfigId(extensionId, contentKey = "") {
 
   if (normalizedExtensionId === LINGUAGEM_SECRETA_BROWSER_READ_RUNTIME_ID ||
       normalizedExtensionId === RENAUX_BROWSER_READ_RUNTIME_ID ||
-      normalizedExtensionId === ANDROMEDA_BROWSER_READ_RUNTIME_ID) {
+      ) {
     return normalizedExtensionId;
   }
 
