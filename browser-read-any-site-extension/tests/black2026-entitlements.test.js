@@ -38,7 +38,6 @@ process.env.EXTENSION_EMAIL_MAP_ADDITIONS_2 = JSON.stringify({
   [CENTRAL]: {[LIAM]:LIAM},
   [CLAUDE]: {[LIAM]:LIAM},
   [COMBO_BROWSER_READ]: {[LIAM]:LIAM},
-  [ANDROMEDA]: {[LIAM]:LIAM},
   [ACADEMY_PASS]: {[LIAM]:LIAM},
   [ACADEMY_PASS_CLEAN]: {[LIAM]:LIAM},
   [LINGUAGEM]: {[LIAM]:LIAM},
@@ -48,10 +47,9 @@ process.env.EXTENSION_EMAIL_MAP_ADDITIONS_2 = JSON.stringify({
   [SUBIDO]: {[LIAM]:LIAM},
   [RHAWK]: {[LIAM]:LIAM}
 });
-process.env.ALLOWED_EXTENSION_IDS = [CENTRAL,PIXEL,LENDARIA,ANDROMEDA,CLAUDE,COMBO_BROWSER_READ,ACADEMY_PASS,ACADEMY_PASS_CLEAN,LINGUAGEM,BRANDSDECODED,FLOWGRAMMERS,ASIMOV,SUBIDO,RHAWK].join(',');
+process.env.ALLOWED_EXTENSION_IDS = [CENTRAL,PIXEL,LENDARIA,CLAUDE,COMBO_BROWSER_READ,ACADEMY_PASS,ACADEMY_PASS_CLEAN,LINGUAGEM,BRANDSDECODED,FLOWGRAMMERS,ASIMOV,SUBIDO,RHAWK].join(',');
 
 const core = require('../lib/access-service-core');
-const service = require('../lib/access-service');
 const content = require('../lib/content-access');
 
 test('black 2026 recipients merge additively and preserve prior maps', () => {
@@ -88,7 +86,7 @@ test('content selector limits the added recipients to actual selections', () => 
 });
 
 test('Liam receives only the requested course access paths', () => {
-  const ids = [CENTRAL,CLAUDE,COMBO_BROWSER_READ,ANDROMEDA,ACADEMY_PASS,ACADEMY_PASS_CLEAN,
+  const ids = [CENTRAL,CLAUDE,COMBO_BROWSER_READ,ACADEMY_PASS,ACADEMY_PASS_CLEAN,
     LINGUAGEM,BRANDSDECODED,FLOWGRAMMERS,ASIMOV,SUBIDO,RHAWK];
   for (const id of ids) {
     const recipient = core.listRecipientsForExtension(id).find(r=>r.key===LIAM);
@@ -99,30 +97,29 @@ test('Liam receives only the requested course access paths', () => {
 
   const contents = content.getPublicAccessContents(CENTRAL);
   for (const k of ['claude-code-architect','academy-pass','combo-vitalicio-leandro-ladeira',
-    'ai-coding','edu-led-growth','metodo-andromeda','linguagem-secreta-rian-dutra-psicologia-design']) {
+    'ai-coding','edu-led-growth','linguagem-secreta-rian-dutra-psicologia-design']) {
     const recipient = contents.find(c=>c.key===k)?.recipients.find(r=>r.key===LIAM);
     assert.ok(recipient, k);
     assert.equal(recipient.label, 'Clayton', k);
   }
-  for (const k of ['pixel-ai-hub','comunidade-autonext-vibestack','dtc-experience','comunidade-growth-hackers']) {
+  for (const k of ['pixel-ai-hub','comunidade-autonext-vibestack','dtc-experience','comunidade-growth-hackers','metodo-andromeda']) {
     assert.ok(!contents.find(c=>c.key===k)?.recipients.some(r=>r.key===LIAM), k);
   }
 });
 
-test('Método Andromeda exposes the admin activation recipient and resolves its target', () => {
-  const contents = content.getPublicAccessContents(ANDROMEDA);
-  assert.equal(contents.length, 1);
-  const andromeda = contents.find(item => item.key === 'metodo-andromeda');
-  assert.ok(andromeda, 'Método Andromeda must be available in its dedicated Browser Read');
-  const admin = andromeda.recipients.find(item => item.key === '~ Solicitar Ativação com Adm');
-  assert.ok(admin, 'admin activation recipient must be selectable');
-  assert.equal(admin.label, '~ Solicitar Ativação com Adm');
+test('Método Andromeda is retired from the DVD content selector', () => {
+  assert.equal(content.isContentSelectorEnabled(ANDROMEDA), false);
+  assert.deepEqual(content.getPublicAccessContents(ANDROMEDA), []);
+
+  const dvdContents = content.getPublicAccessContents(CENTRAL);
+  assert.ok(!dvdContents.some(item => item.key === 'metodo-andromeda'));
   assert.equal(
-    service.resolveRecipientEmail({
+    content.resolveContentRecipientKey({
       extensionId: ANDROMEDA,
-      recipientKey: '~ Solicitar Ativação com Adm'
+      contentKey: 'metodo-andromeda',
+      recipientKey: LIAM
     }),
-    'lucasalvarezempresa@gmail.com'
+    ''
   );
 });
 
