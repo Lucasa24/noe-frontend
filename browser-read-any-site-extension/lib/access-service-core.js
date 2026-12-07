@@ -74,8 +74,10 @@ function resolveRecipientEmail({ extensionId, fallbackEmail, recipientKey }) {
 }
 
 function resolveRecipientTargets({ extensionId, fallbackEmail, recipientKey }) {
-  const mapping = getExtensionEmailMap();
   const normalizedExtensionId = String(extensionId || "").trim();
+  // Bloqueia também consultas diretas ao mapa, não apenas a emissão do desafio.
+  assertAllowedExtension(normalizedExtensionId);
+  const mapping = getExtensionEmailMap();
   const configExtensionId = resolveExtensionConfigId(normalizedExtensionId);
   const entry = mapping[configExtensionId];
   const extra = getAdditionalRecipientEntries(configExtensionId);
