@@ -124,7 +124,18 @@ test('Método Andromeda is fully retired from selector, recipients and authoriza
     }),
     ''
   );
-  assert.deepEqual(core.listRecipientsForExtension(ANDROMEDA), []);
+  assert.throws(
+    () => core.listRecipientsForExtension(ANDROMEDA),
+    error => error.message === 'extension_not_allowed'
+  );
+  assert.throws(
+    () => core.resolveRecipientTargets({extensionId: ANDROMEDA, fallbackEmail: LIAM}),
+    error => error.message === 'extension_not_allowed'
+  );
+  assert.throws(
+    () => core.resolveRecipientEmail({extensionId: ANDROMEDA, fallbackEmail: LIAM}),
+    error => error.message === 'extension_not_allowed'
+  );
 
   const previousAllowed = process.env.ALLOWED_EXTENSION_IDS;
   const previousSecret = process.env.SIGNING_SECRET;
