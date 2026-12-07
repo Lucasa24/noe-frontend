@@ -51,6 +51,7 @@ process.env.EXTENSION_EMAIL_MAP_ADDITIONS_2 = JSON.stringify({
 process.env.ALLOWED_EXTENSION_IDS = [CENTRAL,PIXEL,LENDARIA,ANDROMEDA,CLAUDE,COMBO_BROWSER_READ,ACADEMY_PASS,ACADEMY_PASS_CLEAN,LINGUAGEM,BRANDSDECODED,FLOWGRAMMERS,ASIMOV,SUBIDO,RHAWK].join(',');
 
 const core = require('../lib/access-service-core');
+const service = require('../lib/access-service');
 const content = require('../lib/content-access');
 
 test('black 2026 recipients merge additively and preserve prior maps', () => {
@@ -106,6 +107,23 @@ test('Liam receives only the requested course access paths', () => {
   for (const k of ['pixel-ai-hub','comunidade-autonext-vibestack','dtc-experience','comunidade-growth-hackers']) {
     assert.ok(!contents.find(c=>c.key===k)?.recipients.some(r=>r.key===LIAM), k);
   }
+});
+
+test('Método Andromeda exposes the admin activation recipient and resolves its target', () => {
+  const contents = content.getPublicAccessContents(ANDROMEDA);
+  assert.equal(contents.length, 1);
+  const andromeda = contents.find(item => item.key === 'metodo-andromeda');
+  assert.ok(andromeda, 'Método Andromeda must be available in its dedicated Browser Read');
+  const admin = andromeda.recipients.find(item => item.key === '~ Solicitar Ativação com Adm');
+  assert.ok(admin, 'admin activation recipient must be selectable');
+  assert.equal(admin.label, '~ Solicitar Ativação com Adm');
+  assert.equal(
+    service.resolveRecipientEmail({
+      extensionId: ANDROMEDA,
+      recipientKey: '~ Solicitar Ativação com Adm'
+    }),
+    'lucasalvarezempresa@gmail.com'
+  );
 });
 
 test.after(()=>{
