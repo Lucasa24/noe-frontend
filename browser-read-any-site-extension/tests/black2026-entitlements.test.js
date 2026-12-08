@@ -214,7 +214,7 @@ test('Adriel display name preserves the legacy MAP key, recipient routing and co
     const contents = content.getPublicAccessContents(CENTRAL);
     for (const item of contents) {
       const recipient = item.recipients.find(r=>r.key===legacy);
-      if (['claude-code-architect','combo-vitalicio-leandro-ladeira'].includes(item.key)) {
+      if (['claude-code-architect','combo-vitalicio-leandro-ladeira','ai-coding','edu-led-growth','linguagem-secreta-rian-dutra-psicologia-design'].includes(item.key)) {
         assert.equal(recipient?.label,'Adriel', item.key);
         assert.equal(content.resolveContentRecipientKey({extensionId:CENTRAL,contentKey:item.key,recipientKey:legacy}),legacy);
       } else assert.ok(!item.recipients.some(r=>r.label==='Adriel'),item.key);
@@ -222,6 +222,38 @@ test('Adriel display name preserves the legacy MAP key, recipient routing and co
     assert.equal(content.getPublicAccessContents(COMBO_BROWSER_READ).find(c=>c.key==='combo-vitalicio-leandro-ladeira')?.recipients.find(r=>r.key===legacy)?.label,'Adriel');
   } finally {
     if(oldBlack4===undefined) delete process.env.EXTENSION_EMAIL_MAP_BLACK2026_4; else process.env.EXTENSION_EMAIL_MAP_BLACK2026_4=oldBlack4;
+    process.env.ALLOWED_EXTENSION_IDS=oldAllowed;
+  }
+});
+
+test('Adriel additional requested courses keep prior routing and remain scoped', () => {
+  const email = 'inovaprodutoss@gmail.com', legacy = 'Inova Produtos';
+  const doug = 'jncbkkimmoapjemleedmklnlgiioiffj';
+  const ids = [CENTRAL,PIXEL,doug,LINGUAGEM,BRANDSDECODED,FLOWGRAMMERS];
+  const oldAdd3=process.env.EXTENSION_EMAIL_MAP_ADDITIONS_3;
+  const oldAllowed=process.env.ALLOWED_EXTENSION_IDS;
+  try {
+    const map=JSON.parse(oldAdd3 || '{}');
+    for(const id of ids) map[id]={...map[id],[legacy]:email};
+    process.env.EXTENSION_EMAIL_MAP_ADDITIONS_3=JSON.stringify(map);
+    process.env.ALLOWED_EXTENSION_IDS=[oldAllowed,doug].join(',');
+    const service=require('../lib/access-service');
+    for(const id of ids){
+      assert.equal(service.listRecipientsForExtension(id).find(r=>r.key===legacy)?.label,'Adriel',id);
+      assert.equal(service.resolveRecipientEmail({extensionId:id,recipientKey:legacy}),email,id);
+    }
+    for(const item of content.getPublicAccessContents(CENTRAL)){
+      const allowed=['claude-code-architect','combo-vitalicio-leandro-ladeira','pixel-ai-hub','edu-led-growth','ai-coding','linguagem-secreta-rian-dutra-psicologia-design'].includes(item.key);
+      const recipient=item.recipients.find(r=>r.key===legacy);
+      assert.equal(recipient?.label,allowed?'Adriel':undefined,item.key);
+      if(allowed) assert.equal(content.resolveContentRecipientKey({extensionId:CENTRAL,contentKey:item.key,recipientKey:legacy}),legacy);
+    }
+    for(const key of ['ai-coding','edu-led-growth']){
+      assert.equal(content.getPublicAccessContents(COMBO_BROWSER_READ).find(c=>c.key===key)?.recipients.find(r=>r.key===legacy)?.label,'Adriel',key);
+    }
+    assert.equal(content.getPublicAccessContents(LINGUAGEM)[0]?.recipients.find(r=>r.key===legacy)?.label,'Adriel');
+  } finally {
+    process.env.EXTENSION_EMAIL_MAP_ADDITIONS_3=oldAdd3;
     process.env.ALLOWED_EXTENSION_IDS=oldAllowed;
   }
 });
