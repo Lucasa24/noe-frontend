@@ -22,12 +22,12 @@ test('Flowgrammers loads the content selector from its own recipient MAP', () =>
   assert.equal(contentAccess.getContentSelectorConfigId(FLOWGRAMMERS_ID), FLOWGRAMMERS_ID);
 
   const contents = contentAccess.getPublicAccessContents(FLOWGRAMMERS_ID);
-  assert.ok(contents.length > 0, 'Flowgrammers should receive configured content records');
-
-  const pixel = contents.find((item) => item.key === 'pixel-ai-hub');
-  assert.ok(pixel, 'the shared content catalog should include PIXEL AI HUB');
-  assert.equal(pixel.available, true);
-  assert.ok(pixel.recipients.some((item) => item.key === 'Barlatay'));
-  assert.ok(pixel.recipients.some((item) => item.key === ADMIN));
-  assert.ok(!pixel.recipients.some((item) => item.key === 'Deivis'));
+  assert.equal(contents.length, 1, 'Flowgrammers must not expose unrelated shared contents');
+  const flowgrammers = contents[0];
+  assert.equal(flowgrammers.key, 'combo-flowgrammers-pro');
+  assert.equal(flowgrammers.label, 'Combo Flowgrammers PRO');
+  assert.equal(flowgrammers.available, true);
+  assert.ok(flowgrammers.recipients.some((item) => item.key === 'Barlatay'));
+  assert.ok(flowgrammers.recipients.some((item) => item.key === ADMIN));
+  assert.ok(!flowgrammers.recipients.some((item) => item.key === 'Deivis'));
 });
