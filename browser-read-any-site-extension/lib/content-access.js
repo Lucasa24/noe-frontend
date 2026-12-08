@@ -4,6 +4,7 @@ const CONTENT_SELECTOR_CONFIG_ID = "nicnjmokndbjnpjlikgmnfkihkklobce";
 const ROTA100K_CONTENT_KEY = "rota-100k-rota-viral";
 const PIXEL_AI_HUB_CONFIG_ID = "aachjpoooepljhlphhaplfijppgbjdfp";
 const COMBO_BROWSER_READ_RUNTIME_ID = "miipjameglmiodjjgghegcidmkiefmlg";
+const FLOWGRAMMERS_BROWSER_READ_RUNTIME_ID = "bioajcjmagbibhnleajecienfednodib";
 const LINGUAGEM_SECRETA_BROWSER_READ_RUNTIME_ID = "khjkhgcjikniamfapkalobgapfpogfcm";
 const LINGUAGEM_SECRETA_CONTENT_KEY = "linguagem-secreta-rian-dutra-psicologia-design";
 const RENAUX_BROWSER_READ_RUNTIME_ID = "pecillnjjgjhippgfhankonbmnogohol";
@@ -15,6 +16,7 @@ const CONTENT_SELECTOR_EXTENSION_IDS = new Set([
   "hbokpkaoocpcecbfgfadoplblcfannke",
   "njnehniaiehecdplafcbkdhhmjjcojfe",
   COMBO_BROWSER_READ_RUNTIME_ID,
+  FLOWGRAMMERS_BROWSER_READ_RUNTIME_ID,
   LINGUAGEM_SECRETA_BROWSER_READ_RUNTIME_ID,
   RENAUX_BROWSER_READ_RUNTIME_ID,
 ]);
@@ -97,6 +99,10 @@ function getContentSelectorConfigId(extensionId, contentKey = "") {
 
   if (!isContentSelectorEnabled(normalizedExtensionId)) {
     return normalizedExtensionId;
+  }
+
+  if (normalizedExtensionId === FLOWGRAMMERS_BROWSER_READ_RUNTIME_ID) {
+    return FLOWGRAMMERS_BROWSER_READ_RUNTIME_ID;
   }
 
   if (normalizedContentKey === "pixel-ai-hub") {
