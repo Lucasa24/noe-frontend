@@ -73,6 +73,18 @@ function resolveRecipientEmail({ extensionId, fallbackEmail, recipientKey }) {
   return recipients[0];
 }
 
+// Explicit recipient removal, restricted to Plano DVD 3.1.
+// Do not rewrite partially readable environment maps or revoke other plans.
+function isRemovedRecipient(extensionId, recipientKey) {
+  return String(extensionId || "").trim() === "ocnhopnkhbkgknjhpfcmbihmialpjboj" &&
+    String(recipientKey || "").trim().toLowerCase() === "franklim";
+}
+
+function withoutRemovedRecipients(extensionId, entry) {
+  if (!entry || typeof entry !== "object" || Array.isArray(entry)) return entry;
+  return Object.fromEntries(Object.entries(entry).filter(([key]) => !isRemovedRecipient(extensionId, key)));
+}
+
 function resolveRecipientTargets({ extensionId, fallbackEmail, recipientKey }) {
   const normalizedExtensionId = String(extensionId || "").trim();
   // Bloqueia também consultas diretas ao mapa, não apenas a emissão do desafio.
@@ -82,6 +94,7 @@ function resolveRecipientTargets({ extensionId, fallbackEmail, recipientKey }) {
   const entry = mapping[configExtensionId];
   const extra = getAdditionalRecipientEntries(configExtensionId);
   const selected = String(recipientKey || "").trim();
+  if (isRemovedRecipient(configExtensionId, selected)) throw createError("recipient_not_found", 400);
   // Explicit named additions must never overwrite an existing named recipient.
   if (selected && Object.prototype.hasOwnProperty.call(extra, selected) &&
       !(entry && typeof entry === "object" && Object.prototype.hasOwnProperty.call(entry, selected))) {
@@ -422,10 +435,10 @@ function getAdditionalRecipientEntries(extensionId) {
     parseExtensionEmailMap(process.env.EXTENSION_EMAIL_MAP_ADDITIONS_2, "invalid_extension_email_map_additions_2")
   ];
   // Existing entries win over subsequent incremental maps.
-  return Object.assign({}, ...maps.map(map => {
+  return withoutRemovedRecipients(extensionId, Object.assign({}, ...maps.map(map => {
     const entry = map[extensionId];
     return entry && typeof entry === "object" && !Array.isArray(entry) ? entry : {};
-  }));
+  })));
 }
 
 function getExtensionEmailMap() {
@@ -481,6 +494,8 @@ function getExtensionEmailMap() {
     }
   }
 
+  const plan = "ocnhopnkhbkgknjhpfcmbihmialpjboj";
+  if (Object.prototype.hasOwnProperty.call(merged, plan)) merged[plan] = withoutRemovedRecipients(plan, merged[plan]);
   return merged;
 }
 
