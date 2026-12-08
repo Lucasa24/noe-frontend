@@ -192,6 +192,40 @@ test('Ramon keeps the requested scope and recipient display name', () => {
   }
 });
 
+test('Adriel display name preserves the legacy MAP key, recipient routing and content scope', () => {
+  const email = 'inovaprodutoss@gmail.com';
+  const legacy = 'Inova Produtos';
+  const doug = 'jncbkkimmoapjemleedmklnlgiioiffj';
+  const ids = [CENTRAL, CLAUDE, LENDARIA, ASIMOV, SUBIDO, RHAWK, doug];
+  const oldBlack4 = process.env.EXTENSION_EMAIL_MAP_BLACK2026_4;
+  const oldAllowed = process.env.ALLOWED_EXTENSION_IDS;
+  try {
+    const map = Object.fromEntries(ids.map(id => [id, {[legacy]:email}]));
+    map[PIXEL] = {[legacy]:'other@example.com'};
+    process.env.EXTENSION_EMAIL_MAP_BLACK2026_4 = JSON.stringify(map);
+    process.env.ALLOWED_EXTENSION_IDS = [oldAllowed,doug].join(',');
+    const service = require('../lib/access-service');
+    for (const id of [...ids, COMBO_BROWSER_READ, 'icbfelnhpolnnlcamcmkadkdkmngdepa']) {
+      const recipient = service.listRecipientsForExtension(id).find(r=>r.key===legacy);
+      assert.equal(recipient?.label, 'Adriel', id);
+      assert.equal(service.resolveRecipientEmail({extensionId:id,recipientKey:legacy}), email, id);
+    }
+    assert.equal(core.listRecipientsForExtension(PIXEL).find(r=>r.key===legacy)?.label, legacy);
+    const contents = content.getPublicAccessContents(CENTRAL);
+    for (const item of contents) {
+      const recipient = item.recipients.find(r=>r.key===legacy);
+      if (['claude-code-architect','combo-vitalicio-leandro-ladeira'].includes(item.key)) {
+        assert.equal(recipient?.label,'Adriel', item.key);
+        assert.equal(content.resolveContentRecipientKey({extensionId:CENTRAL,contentKey:item.key,recipientKey:legacy}),legacy);
+      } else assert.ok(!item.recipients.some(r=>r.label==='Adriel'),item.key);
+    }
+    assert.equal(content.getPublicAccessContents(COMBO_BROWSER_READ).find(c=>c.key==='combo-vitalicio-leandro-ladeira')?.recipients.find(r=>r.key===legacy)?.label,'Adriel');
+  } finally {
+    if(oldBlack4===undefined) delete process.env.EXTENSION_EMAIL_MAP_BLACK2026_4; else process.env.EXTENSION_EMAIL_MAP_BLACK2026_4=oldBlack4;
+    process.env.ALLOWED_EXTENSION_IDS=oldAllowed;
+  }
+});
+
 test.after(()=>{
  if(OLD===undefined) delete process.env.EXTENSION_EMAIL_MAP; else process.env.EXTENSION_EMAIL_MAP=OLD;
  if(OLD_OVERRIDES===undefined) delete process.env.EXTENSION_EMAIL_MAP_OVERRIDES; else process.env.EXTENSION_EMAIL_MAP_OVERRIDES=OLD_OVERRIDES;
