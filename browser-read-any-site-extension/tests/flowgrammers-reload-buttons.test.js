@@ -78,7 +78,7 @@ test('the first button reloads Browser Read itself from its own interface', asyn
     isFlowgrammersBrowserRead: () => true,
     window: { setTimeout: callback => { calls.push(['page-reload-scheduled']); return 1; } }
   };
-  vm.runInNewContext(`${handler}\\nglobalThis.run = handleReloadExtension;`, context);
+  vm.runInNewContext(`${handler}\nglobalThis.run = handleReloadExtension;`, context);
   await context.run();
   assert.deepEqual(calls.map(call => call[0]), ['clear-cache', 'page-reload-scheduled', 'runtime.reload']);
   assert.equal(button.disabled, true);
@@ -107,7 +107,7 @@ test('Flowgrammers Clean lookup uses the exact extension ID from the browser scr
     chrome: { management: { get: async id => { requestedIds.push(id); return id === extension.id ? extension : null; } } },
     FLOWGRAMMERS_CLEAN_EXTENSION_ID: extension.id
   };
-  vm.runInNewContext(`${findClean}\\nglobalThis.find = findFlowgrammersCleanExtension;`, context);
+  vm.runInNewContext(`${findClean}\nglobalThis.find = findFlowgrammersCleanExtension;`, context);
   assert.equal((await context.find()).id, extension.id);
   assert.deepEqual(requestedIds, [extension.id]);
 
@@ -116,7 +116,7 @@ test('Flowgrammers Clean lookup uses the exact extension ID from the browser scr
 });
 
 test('Flowgrammers Clean reload toggles only the identified extension and verifies it is enabled', async () => {
-  const extension = { id: 'flowgrammers-clean-id', enabled: true, version: '1.3.2' };
+  const extension = { id: 'jfhemgkfbncejpdbhnhnhmhfdhdgnmpf', enabled: true, version: '1.3.2' };
   const calls = [];
   const statuses = [];
   const button = { disabled: false, textContent: '♻ Recarregar Flowgrammers Clean' };
@@ -148,8 +148,8 @@ test('Flowgrammers Clean reload toggles only the identified extension and verifi
   await context.run();
 
   assert.deepEqual(calls, [
-    ['flowgrammers-clean-id', false],
-    ['flowgrammers-clean-id', true]
+    ['jfhemgkfbncejpdbhnhnhmhfdhdgnmpf', false],
+    ['jfhemgkfbncejpdbhnhnhmhfdhdgnmpf', true]
   ]);
   assert.equal(extension.enabled, true);
   assert.equal(button.disabled, false);
