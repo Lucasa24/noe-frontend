@@ -13,6 +13,7 @@ const EXTENSION_CONFIG_CACHE_SCHEMA_VERSION = 4;
 const CONTENT_SELECTOR_EXTENSION_ID = "nicnjmokndbjnpjlikgmnfkihkklobce";
 const CONTENT_SELECTOR_EXTENSION_IDS = new Set([
   CONTENT_SELECTOR_EXTENSION_ID,
+  "bioajcjmagbibhnleajecienfednodib",
   "nfnpblbakohfcnkngbimljiehklmdcmk",
   "miipjameglmiodjjgghegcidmkiefmlg",
   "aachjpoooepljhlphhaplfijppgbjdfp"
