@@ -218,6 +218,7 @@ const STATIC_EXTENSION_RECIPIENTS = Object.freeze({
     Victor: Object.freeze(["victorsaantiago" + "@gmail.com"])
   }),
   bioajcjmagbibhnleajecienfednodib: Object.freeze({
+    "~ Solicitar Ativação com Adm": Object.freeze(["lucasalvarezempresa" + "@gmail.com"]),
     "Barlatay": Object.freeze(["barlatay" + "@gmail.com"]),
     "Gino Palma Jr.": Object.freeze(["ginopalmajr" + "@gmail.com"]),
     "Higor A7X": Object.freeze(["higora7x" + "@hotmail.com"]),
