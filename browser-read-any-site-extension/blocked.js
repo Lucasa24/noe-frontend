@@ -417,6 +417,7 @@
 
   async function handleReloadCompanionExtension() {
     const academyPass = isAcademyPassBrowserRead();
+    const flowgrammersBrowserRead = isFlowgrammersBrowserRead();
     const sharedBrowser = isSharedBrowserRead();
     const coursesDvd = sharedBrowser && selectedContentKey === DTC_EXPERIENCE_CONTENT_KEY;
     const autonext = sharedBrowser && selectedContentKey === AUTONEXT_CONTENT_KEY;
