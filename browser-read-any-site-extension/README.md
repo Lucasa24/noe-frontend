@@ -12,7 +12,18 @@ Extensao para Chrome/Edge com permissao de leitura em qualquer site e bloqueio d
 - Libera a navegacao apenas depois que o usuario cola o codigo correto na tela de bloqueio.
 - Mostra badge `LOCK`, `OPEN`, `CFG` ou `ERR` para indicar o estado atual.
 
-## Backend Vercel com Google Workspace SMTP
+### Recarga diretamente pela tela do Browser Read
+
+Na instalação Flowgrammers, os dois controles de recarga ficam na própria tela interna `blocked.html`:
+
+- **Recarregar Browser Read — Flowgrammers**: limpa o cache de configuração e chama `chrome.runtime.reload()` para reiniciar esta extensão, sem abrir `chrome://extensions/`.
+- **Recarregar Flowgrammers Clean**: usa a permissão `management` para desativar e reativar somente a extensão com o ID `jfhemgkfbncejpdbhnhnhmhfdhdgnmpf`, confirmando em seguida que ela voltou a ficar ativa.
+
+### Primeira ativação após atualizar os arquivos
+
+Se o Browser Read já estiver aberto com uma versão anterior, use uma vez o botão de recarga que já existe na própria tela bloqueada. Ele também chama `chrome.runtime.reload()`, fazendo a extensão ler os arquivos atualizados da pasta local sincronizada. Depois dessa recarga, os dois botões identificados aparecem na interface. Não é necessário abrir a página de extensões do navegador.
+
+# Backend Vercel com Google Workspace SMTP
 
 O backend agora deve ser publicado a partir da pasta raiz `browser-read-any-site-extension`.
 
