@@ -6,7 +6,11 @@
     recipientPicker: document.querySelector("#recipient-picker"),
     status: document.querySelector("#status"),
     postUnlock: document.querySelector("#post-unlock"),
-    pendingOverlay: document.querySelector("#pending-overlay")
+    pendingOverlay: document.querySelector("#pending-overlay"),
+    maintenance: document.querySelector("#browser-read-maintenance"),
+    reloadBrowserReadButton: document.querySelector("#reload-browser-read"),
+    reloadCleanButton: document.querySelector("#reload-flowgrammers-clean"),
+    maintenanceStatus: document.querySelector("#maintenance-status")
   };
   let permissionPollId = null;
   let recipientPickerReady = false;
@@ -67,6 +71,44 @@ function getPendingProfile(key) {
 }
 
   const RENEWAL_CLEARANCES_KEY = "renewalClearances";
+
+  const FLOWGRAMMERS_BROWSER_READ_ID = "bioajcjmagbibhnleajecienfednodib";
+  const FLOWGRAMMERS_CLEAN_EXTENSION_ID = "jfhemgkfbncejpdbhnhnhmhfdhdgnmpf";
+
+  function configureMaintenanceControls() {
+    const isTargetBrowserRead = chrome.runtime?.id === FLOWGRAMMERS_BROWSER_READ_ID;
+    if (elements.maintenance) elements.maintenance.style.display = isTargetBrowserRead ? "block" : "none";
+  }
+
+  elements.reloadBrowserReadButton?.addEventListener("click", () => {
+    if (!elements.reloadBrowserReadButton || elements.reloadBrowserReadButton.disabled) return;
+    elements.reloadBrowserReadButton.disabled = true;
+    if (elements.maintenanceStatus) elements.maintenanceStatus.textContent = "Reiniciando o Browser Read...";
+    chrome.runtime.reload();
+  });
+
+  elements.reloadCleanButton?.addEventListener("click", async () => {
+    const button = elements.reloadCleanButton;
+    if (!button || button.disabled) return;
+    button.disabled = true;
+    if (elements.maintenanceStatus) elements.maintenanceStatus.textContent = "Localizando Flowgrammers Clean...";
+    try {
+      if (!chrome.management?.get || !chrome.management?.setEnabled) throw new Error("A permissão de gerenciamento não está disponível nesta versão.");
+      const extension = await chrome.management.get(FLOWGRAMMERS_CLEAN_EXTENSION_ID);
+      if (!extension || extension.type !== "extension") throw new Error("Flowgrammers Clean não está instalada neste perfil.");
+      if (extension.enabled) await chrome.management.setEnabled(FLOWGRAMMERS_CLEAN_EXTENSION_ID, false);
+      await chrome.management.setEnabled(FLOWGRAMMERS_CLEAN_EXTENSION_ID, true);
+      const verified = await chrome.management.get(FLOWGRAMMERS_CLEAN_EXTENSION_ID);
+      if (!verified?.enabled) throw new Error("A extensão não confirmou que voltou a ficar ativa.");
+      if (elements.maintenanceStatus) elements.maintenanceStatus.textContent = "Flowgrammers Clean foi reiniciada e está ativa.";
+    } catch (error) {
+      if (elements.maintenanceStatus) elements.maintenanceStatus.textContent = `Não foi possível recarregar Flowgrammers Clean: ${error.message}`;
+    } finally {
+      button.disabled = false;
+    }
+  });
+
+  configureMaintenanceControls();
 
   init().catch((error) => {
     updateStatus(`Falha ao iniciar o bloqueio: ${error.message}`);

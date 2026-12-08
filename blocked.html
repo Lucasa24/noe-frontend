@@ -221,6 +221,29 @@
         font-size: 14px;
       }
 
+      .browser-read-maintenance {
+        display: none;
+        margin-top: 14px;
+        padding-top: 12px;
+        border-top: 1px solid rgba(148, 163, 184, 0.22);
+      }
+
+      .browser-read-maintenance button {
+        display: block;
+        width: 100%;
+        margin-top: 8px;
+        padding: 11px 14px;
+        border: 1px solid rgba(96, 165, 250, 0.35);
+        background: rgba(37, 99, 235, 0.14);
+        color: #dbeafe;
+        font-weight: 700;
+        text-align: left;
+      }
+
+      .browser-read-maintenance button:hover { background: rgba(37, 99, 235, 0.28); }
+      .browser-read-maintenance button:disabled { cursor: wait; opacity: 0.65; }
+      .browser-read-maintenance p { margin: 4px 0 8px; color: #94a3b8; font-size: 12px; }
+
       #post-unlock {
         display: none;
         margin-top: 16px;
@@ -571,6 +594,13 @@
       <div id="pending-overlay"></div>
       <div id="status"></div>
       <div id="post-unlock">Acesso liberado. Agora voce pode abrir novas abas normalmente.</div>
+      <div class="browser-read-maintenance" id="browser-read-maintenance">
+        <button id="reload-browser-read" type="button">♻ Recarregar Browser Read</button>
+        <p>Reinicia esta extensão diretamente por esta tela, sem abrir a página de extensões.</p>
+        <button id="reload-flowgrammers-clean" type="button">♻ Recarregar Flowgrammers Clean</button>
+        <p>Reinicia somente a extensão Flowgrammers Clean neste perfil.</p>
+        <div id="maintenance-status" role="status" aria-live="polite"></div>
+      </div>
     </main>
     <script src="blocked.js"></script>
   </body>
