@@ -109,7 +109,8 @@ const DISABLED_BILLING_EMAILS = new Set([
 // Carência global: preserva o acesso e o valor/plano original; a cobrança só
 // poderá ser exigida a partir da data indicada, em qualquer extensão.
 const DEFERRED_BILLING_UNTIL = Object.freeze({
-  "victorsaantiago@gmail.com": "2026-12-12"
+  "victorsaantiago@gmail.com": "2026-12-12",
+  "lfranklimvieira27@gmail.com": "2027-01-05"
 });
 
 async function extensionConfigHandler(req, res) {
@@ -385,6 +386,11 @@ function withBillingDeferral(profile) {
   if (!date) return profile;
   const current = String(profile.renewalDate || "").trim();
   if (/^\d{4}-\d{2}-\d{2}$/.test(current) && current >= date) return profile;
+  if (normalizeEmail(profile.email) === "lfranklimvieira27@gmail.com" &&
+      String(profile.nextRenewalDate || "") <= date) {
+    const next = core.resolveRecurrenceDates({ startDate: date }, "", new Date(date + "T12:00:00Z"));
+    return { ...profile, renewalDate: date, nextRenewalDate: next.nextRenewalDate };
+  }
   return { ...profile, renewalDate: date };
 }
 
