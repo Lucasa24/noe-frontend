@@ -26,9 +26,11 @@ const reloadCompanion = extract('  async function handleReloadCompanionExtension
 
 test('Flowgrammers Browser Read shows its own reload and the Flowgrammers Clean reload', () => {
   assert.match(source, /FLOWGRAMMERS_BROWSER_READ_ID = "bioajcjmagbibhnleajecienfednodib"/);
+  assert.match(source, /FLOWGRAMMERS_CLEAN_EXTENSION_ID = "jfhemgkfbncejpdbhnhnhmhfdhdgnmpf"/);
   assert.match(html, /id="reload-extension"/);
   assert.match(html, /id="reload-companion-extension"/);
   assert.ok(manifest.permissions.includes('management'));
+  assert.equal(manifest.version, '1.3.79');
 
   const ownButton = { textContent: '', disabled: false };
   const companionButton = { textContent: '', disabled: false, hidden: true };
@@ -59,6 +61,30 @@ test('Flowgrammers Browser Read shows its own reload and the Flowgrammers Clean 
   assert.match(companionHelp.textContent, /Flowgrammers Clean/);
 });
 
+test('the first button reloads Browser Read itself from its own interface', async () => {
+  const handler = extract('  async function handleReloadExtension() {', '  async function handleReloadCompanionExtension() {');
+  const calls = [];
+  const button = { disabled: false, textContent: '♻ Recarregar Browser Read — Flowgrammers' };
+  const statuses = [];
+  const context = {
+    elements: { reloadButton: button },
+    updateStatus: value => statuses.push(value),
+    chrome: {
+      storage: { local: { remove: async key => calls.push(['clear-cache', key]) } },
+      runtime: { reload: () => calls.push(['runtime.reload']) }
+    },
+    EXTENSION_CONFIG_CACHE_KEY: 'extensionConfigCache',
+    isAcademyPassBrowserRead: () => false,
+    isFlowgrammersBrowserRead: () => true,
+    window: { setTimeout: callback => { calls.push(['page-reload-scheduled']); return 1; } }
+  };
+  vm.runInNewContext(`${handler}\\nglobalThis.run = handleReloadExtension;`, context);
+  await context.run();
+  assert.deepEqual(calls.map(call => call[0]), ['clear-cache', 'page-reload-scheduled', 'runtime.reload']);
+  assert.equal(button.disabled, true);
+  assert.ok(statuses.some(status => /reiniciando a extensão/.test(status)));
+});
+
 test('Flowgrammers Browser Read detection is scoped to the installed Browser Read ID', () => {
   const yes = { chrome: { runtime: { id: 'bioajcjmagbibhnleajecienfednodib' } }, FLOWGRAMMERS_BROWSER_READ_ID: 'bioajcjmagbibhnleajecienfednodib' };
   const no = { chrome: { runtime: { id: 'another-extension-id' } }, FLOWGRAMMERS_BROWSER_READ_ID: 'bioajcjmagbibhnleajecienfednodib' };
@@ -68,27 +94,25 @@ test('Flowgrammers Browser Read detection is scoped to the installed Browser Rea
   assert.equal(no.detected, false);
 });
 
-test('Flowgrammers Clean lookup matches the exact installed extension identity', async () => {
+test('Flowgrammers Clean lookup uses the exact extension ID from the browser screenshot', async () => {
   const extension = {
-    id: 'flowgrammers-clean-id',
+    id: 'jfhemgkfbncejpdbhnhnhmhfdhdgnmpf',
     type: 'extension',
     name: '(BAN) Clicar em (Quando você clicar na Extensão DÁ BAN) - Kiwify',
     description: 'OFF bloqueia Kiwify. ON libera por sessão e aplica clean em todo reload.',
     enabled: true
   };
+  const requestedIds = [];
   const context = {
-    chrome: { management: { getAll: async () => [extension] } },
-    FLOWGRAMMERS_CLEAN_EXTENSION_NAME: extension.name,
-    FLOWGRAMMERS_CLEAN_EXTENSION_DESCRIPTION: extension.description
+    chrome: { management: { get: async id => { requestedIds.push(id); return id === extension.id ? extension : null; } } },
+    FLOWGRAMMERS_CLEAN_EXTENSION_ID: extension.id
   };
-  vm.runInNewContext(`${findClean}\nglobalThis.find = findFlowgrammersCleanExtension;`, context);
+  vm.runInNewContext(`${findClean}\\nglobalThis.find = findFlowgrammersCleanExtension;`, context);
   assert.equal((await context.find()).id, extension.id);
+  assert.deepEqual(requestedIds, [extension.id]);
 
-  context.chrome.management.getAll = async () => [];
+  context.chrome.management.get = async () => null;
   await assert.rejects(context.find(), /não foi encontrada/);
-
-  context.chrome.management.getAll = async () => [extension, { ...extension, id: 'duplicate-id' }];
-  await assert.rejects(context.find(), /Mais de uma extensão/);
 });
 
 test('Flowgrammers Clean reload toggles only the identified extension and verifies it is enabled', async () => {

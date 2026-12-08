@@ -60,8 +60,7 @@
   const ACADEMY_PASS_BROWSER_READ_ID = "njnehniaiehecdplafcbkdhhmjjcojfe";
   const ACADEMY_PASS_CLEAN_EXTENSION_ID = "papoapfhfciiaaadmmondbdkfhgilbki";
   const FLOWGRAMMERS_BROWSER_READ_ID = "bioajcjmagbibhnleajecienfednodib";
-  const FLOWGRAMMERS_CLEAN_EXTENSION_NAME = "(BAN) Clicar em (Quando você clicar na Extensão DÁ BAN) - Kiwify";
-  const FLOWGRAMMERS_CLEAN_EXTENSION_DESCRIPTION = "OFF bloqueia Kiwify. ON libera por sessão e aplica clean em todo reload.";
+  const FLOWGRAMMERS_CLEAN_EXTENSION_ID = "jfhemgkfbncejpdbhnhnhmhfdhdgnmpf";
   const SHARED_BROWSER_READ_IDS = new Set([
     "nicnjmokndbjnpjlikgmnfkihkklobce",
     "nfnpblbakohfcnkngbimljiehklmdcmk",
@@ -694,25 +693,16 @@
   }
 
   async function findFlowgrammersCleanExtension() {
-    if (!chrome.management?.getAll) {
+    if (!chrome.management?.get) {
       throw new Error("A API de gerenciamento de extensões não está disponível.");
     }
 
-    const extensions = await chrome.management.getAll();
-    const matches = extensions.filter((item) =>
-      item?.type === "extension" &&
-      item.name === FLOWGRAMMERS_CLEAN_EXTENSION_NAME &&
-      item.description === FLOWGRAMMERS_CLEAN_EXTENSION_DESCRIPTION
-    );
-
-    if (matches.length === 0) {
-      throw new Error("Flowgrammers Clean não foi encontrada. Confira se a extensão está instalada neste perfil.");
-    }
-    if (matches.length > 1) {
-      throw new Error("Mais de uma extensão corresponde à identificação do Flowgrammers Clean; nenhuma foi reiniciada.");
+    const extension = await chrome.management.get(FLOWGRAMMERS_CLEAN_EXTENSION_ID);
+    if (!extension || extension.type !== "extension" || extension.id !== FLOWGRAMMERS_CLEAN_EXTENSION_ID) {
+      throw new Error("A extensão Flowgrammers Clean não foi encontrada neste perfil.");
     }
 
-    return matches[0];
+    return extension;
   }
 
   async function forceReloadCompanionExtension(extensionId) {
