@@ -5,6 +5,7 @@ const ROTA100K_CONTENT_KEY = "rota-100k-rota-viral";
 const PIXEL_AI_HUB_CONFIG_ID = "aachjpoooepljhlphhaplfijppgbjdfp";
 const COMBO_BROWSER_READ_RUNTIME_ID = "miipjameglmiodjjgghegcidmkiefmlg";
 const FLOWGRAMMERS_BROWSER_READ_RUNTIME_ID = "bioajcjmagbibhnleajecienfednodib";
+const FLOWGRAMMERS_CONTENT_KEY = "combo-flowgrammers-pro";
 const LINGUAGEM_SECRETA_BROWSER_READ_RUNTIME_ID = "khjkhgcjikniamfapkalobgapfpogfcm";
 const LINGUAGEM_SECRETA_CONTENT_KEY = "linguagem-secreta-rian-dutra-psicologia-design";
 const RENAUX_BROWSER_READ_RUNTIME_ID = "pecillnjjgjhippgfhankonbmnogohol";
@@ -60,6 +61,18 @@ const COMBO_BROWSER_READ_CONTENT_KEYS = new Set([
 
 function getAccessContentsForExtension(extensionId) {
   const normalizedExtensionId = String(extensionId || "").trim();
+
+  // Dedicated course: its existing MAP is the source of recipient authorization.
+  // Do not expose this item or its recipient list in the shared DVD selector.
+  if (normalizedExtensionId === FLOWGRAMMERS_BROWSER_READ_RUNTIME_ID) {
+    return [{
+      key: FLOWGRAMMERS_CONTENT_KEY,
+      label: "Combo Flowgrammers PRO",
+      url: "https://app.flowgrammers.com.br/",
+      allowedRecipientNames: listRecipientsForExtension(FLOWGRAMMERS_BROWSER_READ_RUNTIME_ID)
+        .map((recipient) => recipient.key)
+    }];
+  }
 
   if (normalizedExtensionId === COMBO_BROWSER_READ_RUNTIME_ID) {
     return ACCESS_CONTENTS.filter((item) => COMBO_BROWSER_READ_CONTENT_KEYS.has(item.key));
