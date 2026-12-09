@@ -10,6 +10,11 @@ const LINGUAGEM_SECRETA_BROWSER_READ_RUNTIME_ID = "khjkhgcjikniamfapkalobgapfpog
 const LINGUAGEM_SECRETA_CONTENT_KEY = "linguagem-secreta-rian-dutra-psicologia-design";
 const RENAUX_BROWSER_READ_RUNTIME_ID = "pecillnjjgjhippgfhankonbmnogohol";
 const RENAUX_CONTENT_KEY = "renaux-estrategistas-mkt360";
+const COMBO_BROWSER_READ_CONTENT_MAP_IDS = Object.freeze({
+  "asimov": "ngjacbpbiegcnfkinikfpdkcplhejael",
+  "subido-de-trafego": "kjadaimbcapjhdfeafmopnbfdbgofdko",
+  "rhawk-pro": "ebfndfgcpnomfmbnpfhnghbemgogoehl"
+});
 const CONTENT_SELECTOR_EXTENSION_IDS = new Set([
   CONTENT_SELECTOR_CONFIG_ID,
   "nfnpblbakohfcnkngbimljiehklmdcmk",
@@ -42,6 +47,11 @@ const ACCESS_CONTENTS = [
   { key: "combo-vitalicio-leandro-ladeira", label: "COMBO VITALICIO", url: "https://hotmart.com/pt-br/club/", allowedRecipientNames: ["Palacio", "Gabriel Solano", "Moisés", "~ Solicitar Ativação com Adm", "Victor", "Eduardo", "Euzebio Rodrigues", "Ponteiroos", "Michel Borguinhon", "Adbox Ideias", "Ruan Malta", "Anna Cursos Gade", "Gino Palma Jr.", "Higor A7X", "Arcanjo Vasconcelos", "Nayara Andrade", "Barlatay", "Rafael Cruz", "Inova Produtos", "liamgton@gmail.com", "ramondepicos@gmail.com", "Ketrim"] },
   { key: "ai-coding", label: "AI CODING", url: "https://app.hub.la/m/vNGHcQ35ONNqWKbIFcEw", allowedRecipientNames: ["~ Solicitar Ativação com Adm", "John", "FlavioJrEcom", "Ponteiroos", "Euzebio Rodrigues", "Higor A7X", "Gino Palma Jr.", "liamgton@gmail.com", "Inova Produtos"] },
   { key: "edu-led-growth", label: "EDU-LED GROWTH", url: "https://hotmart.com/pt-br/club/full-stack-marketing/", allowedRecipientNames: ["Gabriel Solano", "Moisés", "~ Solicitar Ativação com Adm", "Victor", "Euzebio Rodrigues", "Ruan Malta", "Anna Cursos Gade", "Higor A7X", "liamgton@gmail.com", "ramondepicos@gmail.com", "Inova Produtos"] },
+  // O Combo Browser Read usa os MAPs próprios destes três conteúdos.
+  // null indica que a lista de destinatários vem integralmente do MAP indicado abaixo.
+  { key: "asimov", label: "ASIMOV", url: "https://hub.asimov.academy/login/", allowedRecipientNames: null },
+  { key: "subido-de-trafego", label: "Subido de Tráfego", url: "https://hotmart.com/pt-br/club/", allowedRecipientNames: null },
+  { key: "rhawk-pro", label: "RHAWK.pro", url: "https://rhawk.pro/dominio", allowedRecipientNames: null },
   { key: "comunidade-autonext-vibestack", label: "COMUNIDADE AUTONEXT & VIBESTACK", allowedRecipientNames: ["Gabriel Solano", "Daniel Lins", "~ Solicitar Ativação com Adm", "Solano", "John", "Victor"] },
   { key: "linguagem-secreta-rian-dutra-psicologia-design", label: "Linguagem Secreta", url: "https://area.angulor.com/en/club/angulor/products/6716542", allowedRecipientNames: ["Daniel Lins", "Jonatas Gomes", "~ Solicitar Ativação com Adm", "Euzebio Rodrigues", "Michel", "Ruan Malta", "Gino Palma Jr.", "Barlatay", "liamgton@gmail.com", "ramondepicos@gmail.com", "Inova Produtos"] },
   { key: "renaux-estrategistas-mkt360", label: "Renaux - ESTRATEGISTAS - MKT360", url: "https://hotmart.com/pt-br/club/camila-renaux/", allowedRecipientNames: ["Jonatas", "~ Solicitar Ativação com Adm", "ramondepicos@gmail.com"] },
@@ -56,7 +66,10 @@ const COMBO_BROWSER_READ_CONTENT_KEYS = new Set([
   "combo-vitalicio-leandro-ladeira",
   "ai-coding",
   "edu-led-growth",
-  "comunidade-autonext-vibestack"
+  "comunidade-autonext-vibestack",
+  "asimov",
+  "subido-de-trafego",
+  "rhawk-pro"
 ]);
 
 function getAccessContentsForExtension(extensionId) {
@@ -122,6 +135,11 @@ function getContentSelectorConfigId(extensionId, contentKey = "") {
     return PIXEL_AI_HUB_CONFIG_ID;
   }
 
+  if (normalizedExtensionId === COMBO_BROWSER_READ_RUNTIME_ID &&
+      Object.prototype.hasOwnProperty.call(COMBO_BROWSER_READ_CONTENT_MAP_IDS, normalizedContentKey)) {
+    return COMBO_BROWSER_READ_CONTENT_MAP_IDS[normalizedContentKey];
+  }
+
   if (normalizedExtensionId === LINGUAGEM_SECRETA_BROWSER_READ_RUNTIME_ID ||
       normalizedExtensionId === RENAUX_BROWSER_READ_RUNTIME_ID) {
     return normalizedExtensionId;
@@ -149,7 +167,9 @@ function resolveContentRecipientKey({ extensionId, contentKey, recipientKey }) {
   if (!isContentSelectorEnabled(extensionId)) return "";
   const content = getAccessContentsForExtension(extensionId).find((item) => item.key === String(contentKey || "").trim());
   if (!content) throw createError("content_not_found", 400);
-  if (content.allowedRecipientNames.length === 0) throw createError("content_unavailable", 403);
+  if (Array.isArray(content.allowedRecipientNames) && content.allowedRecipientNames.length === 0) {
+    throw createError("content_unavailable", 403);
+  }
   const recipients = getAllowedRecipients(extensionId, content.key, content.allowedRecipientNames);
   const requestedRecipientKey = normalizeName(recipientKey);
   const recipient = requestedRecipientKey ? recipients.find((item) => normalizeName(item.key) === requestedRecipientKey) : recipients[0];
@@ -161,15 +181,18 @@ function resolveContentRecipientKey({ extensionId, contentKey, recipientKey }) {
 }
 
 function getAllowedRecipients(extensionId, contentKey, allowedRecipientNames) {
-  const allowed = (Array.isArray(allowedRecipientNames) ? allowedRecipientNames : [])
+  const hasExplicitAllowlist = Array.isArray(allowedRecipientNames);
+  const allowed = (hasExplicitAllowlist ? allowedRecipientNames : [])
     .map((name, index) => ({ normalized: normalizeName(name), index }))
     .filter((item) => item.normalized);
-  if (allowed.length === 0) return [];
+  if (hasExplicitAllowlist && allowed.length === 0) return [];
+
+  const configExtensionId = getContentSelectorConfigId(extensionId, contentKey);
+  const mappedRecipients = listRecipientsForExtension(configExtensionId);
+  if (!hasExplicitAllowlist) return mappedRecipients;
 
   const allowedNames = new Map(allowed.map((item) => [item.normalized, item.index]));
-  const configExtensionId = getContentSelectorConfigId(extensionId, contentKey);
-
-  return listRecipientsForExtension(configExtensionId)
+  return mappedRecipients
     .filter((item) => allowedNames.has(normalizeName(item.key)))
     .sort((a, b) => {
       const aIndex = allowedNames.get(normalizeName(a.key)) ?? Number.MAX_SAFE_INTEGER;
