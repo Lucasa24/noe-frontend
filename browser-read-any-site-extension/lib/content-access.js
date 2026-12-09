@@ -23,7 +23,7 @@ const CONTENT_SELECTOR_EXTENSION_IDS = new Set([
 ]);
 
 const ACCESS_CONTENTS = [
-  { key: "claude-code-architect", label: "Claude Code Architect", url: "https://hotmart.com/pt-br/club/aisac-foundation/", allowedRecipientNames: ["Deivis", "LGA", "Janderson", "~ Solicitar Ativação com Adm", "Lira", "Moisés", "Daniel Lins", "Jonatas Gomes", "John", "Victor", "Eduardo", "Ana Schneider", "XPaiva2016", "FlavioJrEcom", "Ponteiroos", "Euzebio Rodrigues", "Will — DVD Completo", "Lohran", "Michel", "Lucas Boechat", "Anna Cursos Gade", "Arcanjo Vasconcelos", "Nayara Andrade", "Gino Palma Jr.", "Rafael Cruz", "Inova Produtos", "liamgton@gmail.com"] },
+  { key: "claude-code-architect", label: "Claude Code Architect", url: "https://hotmart.com/pt-br/club/aisac-foundation/", allowedRecipientNames: ["Deivis", "LGA", "Janderson", "~ Solicitar Ativação com Adm", "Lira", "Moisés", "Daniel Lins", "Jonatas Gomes", "John", "Victor", "Eduardo", "Ana Schneider", "XPaiva2016", "FlavioJrEcom", "Ponteiroos", "Euzebio Rodrigues", "Will — DVD Completo", "Lohran", "Michel", "Lucas Boechat", "Anna Cursos Gade", "Arcanjo Vasconcelos", "Nayara Andrade", "Gino Palma Jr.", "Rafael Cruz", "Inova Produtos", "liamgton@gmail.com", "Ketrim"] },
   { key: "academy-pass", label: "Academy Pass", url: "https://app.academypass.ai/", allowedRecipientNames: ["Hugo", "Janderson", "~ Solicitar Ativação com Adm", "Sam", "Gabriel Solano", "Lira", "Moisés", "Jonatas Gomes", "Solano", "John", "Jony", "Ana Schneider", "XPaiva2016", "FlavioJrEcom", "Euzebio Rodrigues", "Will — DVD Completo", "Lohran", "Michel", "Ruan Malta", "Anna Cursos Gade", "Nayara Andrade", "Higor A7X", "Barlatay", "Damasceno", "liamgton@gmail.com", "ramondepicos@gmail.com"] },
   {
     key: "pixel-ai-hub",
@@ -49,7 +49,7 @@ const ACCESS_CONTENTS = [
   { key: "mkt360-programa-marketing-360-camila-renaux", label: "MKT360 - Programa Marketing 360° - Camila Renaux", url: "https://mentorxlab.com/mkt360-programa-marketing-360-camila-renaux/", allowedRecipientNames: ["Jonatas Gomes", "Ana Schneider", "XPaiva2016", "FlavioJrEcom", "Ponteiroos", "Euzebio Rodrigues", "Michel", "Arcanjo Vasconcelos", "Nayara Andrade", "ramondepicos@gmail.com"] },
   { key: "formacao-estrategistas-de-marketing-camila-renaux", label: "Formação Estrategistas de Marketing - Camila Renaux", url: "https://mentorxlab.com/formacao-estrategistas-de-marketing-camila-renaux/", allowedRecipientNames: ["Jonatas Gomes", "Victor"] },
   { key: "dtc-viral-lab", label: "DTC VIRAL LAB", allowedRecipientNames: ["João", "Igor", "Wesley", "Janderson", "adspc7", "~ Solicitar Ativação com Adm", "Victor", "Ana Schneider", "Ponteiroos"] },
-  { key: "dtc-experience", label: "DTC EXPERIENCE", allowedRecipientNames: ["João", "Igor", "Wesley", "Janderson", "adspc7", "~ Solicitar Ativação com Adm", "Sam", "Daniel Lins", "Ana Schneider", "FlavioJrEcom", "Lohran", "Michel", "Lucas Boechat", "Ruan Malta", "Anna Cursos Gade", "Arcanjo Vasconcelos", "Higor A7X", "Barlatay"] }
+  { key: "dtc-experience", label: "DTC EXPERIENCE", allowedRecipientNames: ["João", "Igor", "Wesley", "Janderson", "adspc7", "~ Solicitar Ativação com Adm", "Sam", "Daniel Lins", "Ana Schneider", "FlavioJrEcom", "Lohran", "Michel", "Lucas Boechat", "Ruan Malta", "Anna Cursos Gade", "Arcanjo Vasconcelos", "Higor A7X", "Barlatay", "Ketrim"] }
 ];
 
 const COMBO_BROWSER_READ_CONTENT_KEYS = new Set([
