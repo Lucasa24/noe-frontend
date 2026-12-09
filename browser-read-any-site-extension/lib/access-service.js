@@ -14,6 +14,11 @@ const BROWSER_READ_RUNTIME_IDS = new Set([
   LINGUAGEM_SECRETA_BROWSER_READ_RUNTIME_ID,
   RENAUX_BROWSER_READ_RUNTIME_ID
 ]);
+const CONTENT_SELECTOR_RECIPIENT_MAP_IDS = Object.freeze([
+  "ngjacbpbiegcnfkinikfpdkcplhejael",
+  "kjadaimbcapjhdfeafmopnbfdbgofdko",
+  "ebfndfgcpnomfmbnpfhnghbemgogoehl"
+]);
 const STATIC_BROWSER_READ_RECIPIENTS = Object.freeze({
   Deivis: Object.freeze(["deivisriemer4" + "@gmail.com"]),
   Hugo: Object.freeze(["cibaldestudio" + "@gmail.com"]),
@@ -287,7 +292,7 @@ function ensureBrowserReadRuntimeIdsAreAuthorized() {
     return;
   }
 
-  for (const extensionId of BROWSER_READ_RUNTIME_IDS) {
+  for (const extensionId of [...BROWSER_READ_RUNTIME_IDS, ...CONTENT_SELECTOR_RECIPIENT_MAP_IDS]) {
     if (!ids.includes(extensionId)) {
       ids.push(extensionId);
     }
