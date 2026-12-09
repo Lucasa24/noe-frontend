@@ -71,6 +71,7 @@ const COMBO_BROWSER_READ_CONTENT_KEYS = new Set([
   "subido-de-trafego",
   "rhawk-pro"
 ]);
+const COMBO_BROWSER_READ_ONLY_CONTENT_KEYS = new Set(Object.keys(COMBO_BROWSER_READ_CONTENT_MAP_IDS));
 
 function getAccessContentsForExtension(extensionId) {
   const normalizedExtensionId = String(extensionId || "").trim();
@@ -104,7 +105,8 @@ function getAccessContentsForExtension(extensionId) {
   if (normalizedExtensionId === CONTENT_SELECTOR_CONFIG_ID ||
       normalizedExtensionId === "nfnpblbakohfcnkngbimljiehklmdcmk") {
     return ACCESS_CONTENTS
-      .filter((item) => item.key !== "mkt360-programa-marketing-360-camila-renaux" &&
+      .filter((item) => !COMBO_BROWSER_READ_ONLY_CONTENT_KEYS.has(item.key) &&
+        item.key !== "mkt360-programa-marketing-360-camila-renaux" &&
         (item.key !== ROTA100K_CONTENT_KEY || normalizedExtensionId === CONTENT_SELECTOR_CONFIG_ID))
       .map((item) => item.key === RENAUX_CONTENT_KEY
         ? { ...item, allowedRecipientNames: [...new Set([...item.allowedRecipientNames, "Ana Schneider"])] }
@@ -112,7 +114,10 @@ function getAccessContentsForExtension(extensionId) {
   }
 
   // A Rota100K integrada é exclusiva do seletor Cursos DVD principal.
-  return ACCESS_CONTENTS.filter((item) => item.key !== ROTA100K_CONTENT_KEY || normalizedExtensionId === CONTENT_SELECTOR_CONFIG_ID);
+  return ACCESS_CONTENTS.filter((item) =>
+    !COMBO_BROWSER_READ_ONLY_CONTENT_KEYS.has(item.key) &&
+    (item.key !== ROTA100K_CONTENT_KEY || normalizedExtensionId === CONTENT_SELECTOR_CONFIG_ID)
+  );
 }
 
 function isContentSelectorEnabled(extensionId) {
