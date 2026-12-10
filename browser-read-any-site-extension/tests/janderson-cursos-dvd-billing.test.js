@@ -37,13 +37,14 @@ process.env.ALLOWED_EXTENSION_IDS = [
 ].join(',');
 
 const paymentLookups = [];
+let previousPayment = null;
 const billingStatePath = require.resolve('../lib/billing-state');
 require.cache[billingStatePath] = {
   id: billingStatePath,
   filename: billingStatePath,
   loaded: true,
   exports: {
-    getLatestPayment: async () => null,
+    getLatestPayment: async ({billingKey}) => billingKey === EMAIL && previousPayment ? {paidAt: previousPayment} : null,
     getLatestPaymentByBillingKey: async (args) => {
       paymentLookups.push(args);
       return null;
@@ -86,5 +87,27 @@ test('Janderson has no billing profile on other MAPs or Combo Browser Read', asy
     const result = await config.buildExtensionConfig(extensionId, today);
     assert.equal(result.pendingProfiles[NAME], undefined, extensionId);
     assert.equal(await config.resolvePendingProfile(extensionId, NAME), null, extensionId);
+  }
+});
+
+
+test('no Janderson billing appears on any public MAP before January 10, including with an older payment', async () => {
+  previousPayment = '2026-10-10T15:00:00.000Z';
+  try {
+    for (const extensionId of [DVD, DVD_LEGACY, COMBO_BROWSER_READ, ASIMOV, PIXEL, ACADEMY_PASS_CLEAN, DOUG, RHAWK]) {
+      for (const date of [today, new Date('2027-01-09T23:59:00-03:00')]) {
+        const result = await config.buildPublicExtensionConfig(extensionId, date);
+        assert.equal(result.pendingProfiles[NAME], undefined, extensionId);
+      }
+    }
+    for (const extensionId of [DVD, DVD_LEGACY]) {
+      const profile = (await config.buildExtensionConfig(extensionId, today)).pendingProfiles[NAME];
+      assert.equal(profile.renewalDate, '2027-01-10');
+      assert.equal(profile.nextRenewalDate, '2027-02-10');
+      assert.equal(config.isChargeDue(profile, today), false);
+      assert.equal((await config.buildPublicExtensionConfig(extensionId, firstDue)).pendingProfiles[NAME].chargeAmountCents, 900);
+    }
+  } finally {
+    previousPayment = null;
   }
 });
