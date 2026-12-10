@@ -84,6 +84,8 @@ function getAccessContentsForExtension(extensionId) {
     return [{
       key: DOUG_SKOOL_CONTENT_KEY,
       label: "DOUG - SKOOL",
+      // O seletor precisa de um domínio HTTPS para autorizar a sessão no Skool.
+      url: "https://www.skool.com/",
       allowedRecipientNames: null
     }];
   }
