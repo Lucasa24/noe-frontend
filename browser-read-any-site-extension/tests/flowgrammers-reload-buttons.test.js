@@ -30,7 +30,7 @@ test('Flowgrammers Browser Read shows its own reload and the Flowgrammers Clean 
   assert.match(html, /id="reload-extension"/);
   assert.match(html, /id="reload-companion-extension"/);
   assert.ok(manifest.permissions.includes('management'));
-  assert.equal(manifest.version, '1.3.80');
+  assert.equal(manifest.version, '1.3.81');
 
   const ownButton = { textContent: '', disabled: false };
   const companionButton = { textContent: '', disabled: false, hidden: true };
