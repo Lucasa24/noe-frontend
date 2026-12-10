@@ -80,3 +80,30 @@ test('Combo Browser Read exposes ASIMOV, Subido and RHAWK using their own MAPs',
     assert.ok(!dvdContents.some((item) => item.key === contentKey), contentKey);
   }
 });
+
+test('Combo Browser Read includes Ketrim in AI CODING, EDU-LED GROWTH and AutoNext & VibeStack', () => {
+  const contents = contentAccess.getPublicAccessContents(COMBO_BROWSER_READ);
+  const expectedKeys = [
+    'ai-coding',
+    'edu-led-growth',
+    'comunidade-autonext-vibestack'
+  ];
+
+  for (const contentKey of expectedKeys) {
+    const item = contents.find((content) => content.key === contentKey);
+    assert.ok(item, contentKey);
+    assert.ok(item.recipients.some((recipient) => recipient.key === 'Ketrim'), contentKey);
+    assert.equal(
+      contentAccess.resolveContentRecipientKey({
+        extensionId: COMBO_BROWSER_READ,
+        contentKey,
+        recipientKey: 'Ketrim'
+      }),
+      'Ketrim'
+    );
+    assert.equal(
+      accessService.resolveRecipientEmail({ extensionId: CENTRAL, recipientKey: 'Ketrim' }),
+      KETRIM_EMAIL
+    );
+  }
+});
