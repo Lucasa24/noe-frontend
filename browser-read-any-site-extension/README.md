@@ -19,6 +19,11 @@ Na instalação Flowgrammers, os dois controles de recarga ficam na própria tel
 - **Recarregar Browser Read — Flowgrammers**: limpa o cache de configuração e chama `chrome.runtime.reload()` para reiniciar esta extensão, sem abrir `chrome://extensions/`.
 - **Recarregar Flowgrammers Clean**: usa a permissão `management` para desativar e reativar somente a extensão com o ID `jfhemgkfbncejpdbhnhnhmhfdhdgnmpf`, confirmando em seguida que ela voltou a ficar ativa.
 
+Na instalação **DOUG - SKOOL**, a tela interna também exibe dois controles:
+
+- **Recarregar Browser Read — Skool**: limpa o cache e reinicia a extensão Browser Read deste perfil.
+- **Recarregar Skool Clean**: reinicia somente a extensão Skool Clean identificada pelo ID `ooiblmcdghfoadkjeinadlkdkefejioc`, confirma que ela voltou a ficar ativa e mantém esta tela aberta. Depois, tente novamente **Liberar agora** na aba Skool.
+
 ### Primeira ativação após atualizar os arquivos
 
 Se o Browser Read já estiver aberto com uma versão anterior, use uma vez o botão de recarga que já existe na própria tela bloqueada. Ele também chama `chrome.runtime.reload()`, fazendo a extensão ler os arquivos atualizados da pasta local sincronizada. Depois dessa recarga, os dois botões identificados aparecem na interface. Não é necessário abrir a página de extensões do navegador.
