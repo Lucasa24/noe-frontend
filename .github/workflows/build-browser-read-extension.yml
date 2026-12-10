@@ -4,7 +4,8 @@ on:
   push:
     branches:
       - main
-      - fix/browser-read-loadable-1.3.83
+      - fix/browser-read-loadable-1.3.84
+      - fix/doug-skool-domain-1.3.84
     paths:
       - 'browser-read-any-site-extension/**'
       - '.github/workflows/build-browser-read-extension.yml'
@@ -43,15 +44,15 @@ jobs:
         run: |
           mkdir -p dist
           cd browser-read-any-site-extension
-          zip -r "$GITHUB_WORKSPACE/dist/Browser-Read-v1.3.83-Skool-Load-Fix.zip" \
+          zip -r "$GITHUB_WORKSPACE/dist/Browser-Read-v1.3.84-Skool-Domain-Fix.zip" \
             manifest.json blocked.html blocked.js content.js sw.js options.html options.js \
             combo-auth-session.js combo-launch.html combo-launch.js combo-links.html combo-links.js \
             combo-permission.html combo-permission.js lib
-          unzip -t "$GITHUB_WORKSPACE/dist/Browser-Read-v1.3.83-Skool-Load-Fix.zip"
+          unzip -t "$GITHUB_WORKSPACE/dist/Browser-Read-v1.3.84-Skool-Domain-Fix.zip"
           node - <<'NODE'
           const { execFileSync } = require('node:child_process');
           const path = require('node:path');
-          const zip = path.join(process.env.GITHUB_WORKSPACE, 'dist', 'Browser-Read-v1.3.83-Skool-Load-Fix.zip');
+          const zip = path.join(process.env.GITHUB_WORKSPACE, 'dist', 'Browser-Read-v1.3.84-Skool-Domain-Fix.zip');
           const entries = new Set(execFileSync('unzip', ['-Z1', zip], { encoding: 'utf8' }).trim().split(/\r?\n/));
           const manifest = JSON.parse(execFileSync('unzip', ['-p', zip, 'manifest.json'], { encoding: 'utf8' }));
           const required = [
@@ -70,6 +71,6 @@ jobs:
       - name: Upload installable package
         uses: actions/upload-artifact@v4
         with:
-          name: Browser-Read-v1.3.83-Skool-Load-Fix
-          path: dist/Browser-Read-v1.3.83-Skool-Load-Fix.zip
+          name: Browser-Read-v1.3.84-Skool-Domain-Fix
+          path: dist/Browser-Read-v1.3.84-Skool-Domain-Fix.zip
           retention-days: 14
