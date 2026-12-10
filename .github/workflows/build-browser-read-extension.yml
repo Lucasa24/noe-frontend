@@ -1,0 +1,41 @@
+name: Build Browser Read extension package
+
+on:
+  push:
+    branches:
+      - feature/skool-pilot-unification
+    paths:
+      - 'browser-read-any-site-extension/**'
+      - '.github/workflows/build-browser-read-extension.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  test-and-package:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Run extension regression tests
+        run: node --test browser-read-any-site-extension/tests/*.test.js
+
+      - name: Package Browser Read
+        run: |
+          mkdir -p dist
+          zip -r "dist/Browser-Read-v1.3.81-Skool-Clean-Reload.zip" browser-read-any-site-extension \
+            -x "browser-read-any-site-extension/node_modules/*" \
+               "browser-read-any-site-extension/.git/*"
+
+      - name: Upload installable package
+        uses: actions/upload-artifact@v4
+        with:
+          name: Browser-Read-v1.3.81-Skool-Clean-Reload
+          path: dist/Browser-Read-v1.3.81-Skool-Clean-Reload.zip
+          retention-days: 14
