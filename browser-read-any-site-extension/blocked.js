@@ -61,6 +61,8 @@
   const ACADEMY_PASS_CLEAN_EXTENSION_ID = "papoapfhfciiaaadmmondbdkfhgilbki";
   const FLOWGRAMMERS_BROWSER_READ_ID = "bioajcjmagbibhnleajecienfednodib";
   const FLOWGRAMMERS_CLEAN_EXTENSION_ID = "jfhemgkfbncejpdbhnhnhmhfdhdgnmpf";
+  const SKOOL_BROWSER_READ_ID = "jncbkkimmoapjemleedmklnlgiioiffj";
+  const SKOOL_CLEAN_EXTENSION_ID = "ooiblmcdghfoadkjeinadlkdkefejioc";
   const SHARED_BROWSER_READ_IDS = new Set([
     "nicnjmokndbjnpjlikgmnfkihkklobce",
     "nfnpblbakohfcnkngbimljiehklmdcmk",
@@ -303,6 +305,10 @@
     return accessContents.length > 0;
   }
 
+  function isSkoolBrowserRead() {
+    return chrome.runtime.id === SKOOL_BROWSER_READ_ID;
+  }
+
   function isAcademyPassBrowserRead() {
     return chrome.runtime.id === ACADEMY_PASS_BROWSER_READ_ID;
   }
@@ -320,6 +326,7 @@
   }
 
   function configureReloadButtons() {
+    const skoolBrowserRead = isSkoolBrowserRead();
     const academyPass = isAcademyPassBrowserRead();
     const flowgrammersBrowserRead = isFlowgrammersBrowserRead();
     const sharedBrowser = isSharedBrowserRead();
@@ -330,16 +337,20 @@
     const ownHelp = document.querySelector("#reload-extension-help");
     const companionHelp = document.querySelector("#reload-companion-help");
 
-    if (elements.reloadButton && academyPass) {
+    if (elements.reloadButton && skoolBrowserRead) {
+      elements.reloadButton.textContent = "♻ Recarregar Browser Read — Skool";
+    } else if (elements.reloadButton && academyPass) {
       elements.reloadButton.textContent = "♻ Recarregar Browser Read — Academy Pass";
     } else if (elements.reloadButton && flowgrammersBrowserRead) {
       elements.reloadButton.textContent = "♻ Recarregar Browser Read — Flowgrammers";
     }
 
     if (elements.companionReloadButton) {
-      elements.companionReloadButton.hidden = !(academyPass || flowgrammersBrowserRead || coursesDvd || autonext || comboVitalicio || eduLed);
+      elements.companionReloadButton.hidden = !(skoolBrowserRead || academyPass || flowgrammersBrowserRead || coursesDvd || autonext || comboVitalicio || eduLed);
 
-      if (flowgrammersBrowserRead) {
+      if (skoolBrowserRead) {
+        elements.companionReloadButton.textContent = "♻ Recarregar Skool Clean";
+      } else if (flowgrammersBrowserRead) {
         elements.companionReloadButton.textContent = "♻ Recarregar Flowgrammers Clean";
       } else if (academyPass) {
         elements.companionReloadButton.textContent = "♻ Recarregar Academy Pass Clean";
@@ -354,16 +365,20 @@
       }
     }
 
-    if (ownHelp && academyPass) {
+    if (ownHelp && skoolBrowserRead) {
+      ownHelp.textContent = "Limpa o cache e reinicia o Browser Read do Skool. Atalho: Alt + Shift + R";
+    } else if (ownHelp && academyPass) {
       ownHelp.textContent = "Limpa o cache e reinicia o Browser Read do Academy Pass. Atalho: Alt + Shift + R";
     } else if (ownHelp && flowgrammersBrowserRead) {
       ownHelp.textContent = "Limpa o cache e reinicia o Browser Read do Flowgrammers. Atalho: Alt + Shift + R";
     }
 
     if (companionHelp) {
-      companionHelp.hidden = !(academyPass || flowgrammersBrowserRead || coursesDvd || autonext || comboVitalicio || eduLed);
+      companionHelp.hidden = !(skoolBrowserRead || academyPass || flowgrammersBrowserRead || coursesDvd || autonext || comboVitalicio || eduLed);
 
-      if (flowgrammersBrowserRead) {
+      if (skoolBrowserRead) {
+        companionHelp.textContent = "Reinicia somente a extensão Skool Clean instalada neste navegador, sem fechar esta tela. Depois, tente liberar o Skool novamente.";
+      } else if (flowgrammersBrowserRead) {
         companionHelp.textContent = "Reinicia somente a extensão Flowgrammers Clean instalada neste navegador, sem fechar esta tela.";
       } else if (academyPass) {
         companionHelp.textContent = "Recarrega a extensão Academy Pass Clean ativa neste navegador sem fechar esta tela.";
@@ -415,6 +430,7 @@
   }
 
   async function handleReloadCompanionExtension() {
+    const skoolBrowserRead = isSkoolBrowserRead();
     const academyPass = isAcademyPassBrowserRead();
     const flowgrammersBrowserRead = isFlowgrammersBrowserRead();
     const sharedBrowser = isSharedBrowserRead();
@@ -423,7 +439,46 @@
     const comboVitalicio = sharedBrowser && selectedContentKey === COMBO_VITALICIO_CONTENT_KEY;
     const eduLed = sharedBrowser && selectedContentKey === EDU_LED_CONTENT_KEY;
 
-    if ((!academyPass && !flowgrammersBrowserRead && !coursesDvd && !autonext && !comboVitalicio && !eduLed) || elements.companionReloadButton?.disabled) {
+    if ((!skoolBrowserRead && !academyPass && !flowgrammersBrowserRead && !coursesDvd && !autonext && !comboVitalicio && !eduLed) || elements.companionReloadButton?.disabled) {
+      return;
+    }
+
+    if (skoolBrowserRead) {
+      if (elements.companionReloadButton) {
+        elements.companionReloadButton.disabled = true;
+        elements.companionReloadButton.textContent = "♻ Recarregando Skool Clean...";
+      }
+
+      updateStatus("Reiniciando a extensão Skool Clean...");
+
+      try {
+        const extension = await findSkoolCleanExtension();
+        if (!chrome.management?.setEnabled || !chrome.management?.get) {
+          throw new Error("A API de gerenciamento de extensões não está disponível.");
+        }
+
+        if (extension.enabled === true) {
+          await chrome.management.setEnabled(extension.id, false);
+          await new Promise((resolve) => setTimeout(resolve, 400));
+        }
+
+        await chrome.management.setEnabled(extension.id, true);
+        await new Promise((resolve) => setTimeout(resolve, 650));
+
+        const verification = await chrome.management.get(extension.id);
+        if (verification?.enabled !== true) {
+          throw new Error("A extensão Skool Clean não permaneceu ativada após a recarga.");
+        }
+
+        updateStatus("Skool Clean " + (verification.version ? "v" + verification.version + " " : "") + "recarregada. Tente novamente \"Liberar agora\" na aba Skool.");
+      } catch (error) {
+        updateStatus("Não foi possível recarregar Skool Clean: " + (error instanceof Error ? error.message : String(error)));
+      } finally {
+        if (elements.companionReloadButton) {
+          elements.companionReloadButton.disabled = false;
+          elements.companionReloadButton.textContent = "♻ Recarregar Skool Clean";
+        }
+      }
       return;
     }
 
@@ -690,6 +745,19 @@
         elements.companionReloadButton.textContent = "♻ Recarregar Academy Pass Clean";
       }
     }
+  }
+
+  async function findSkoolCleanExtension() {
+    if (!chrome.management?.get) {
+      throw new Error("A API de gerenciamento de extensões não está disponível.");
+    }
+
+    const extension = await chrome.management.get(SKOOL_CLEAN_EXTENSION_ID);
+    if (!extension || extension.type !== "extension" || extension.id !== SKOOL_CLEAN_EXTENSION_ID) {
+      throw new Error("A extensão Skool Clean não foi encontrada neste perfil.");
+    }
+
+    return extension;
   }
 
   async function findFlowgrammersCleanExtension() {
