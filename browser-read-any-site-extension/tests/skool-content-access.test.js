@@ -1,6 +1,8 @@
 'use strict';
 
 const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
 const test = require('node:test');
 
 const SKOOL_ID = 'jncbkkimmoapjemleedmklnlgiioiffj';
@@ -25,6 +27,7 @@ process.env.EXTENSION_EMAIL_MAP_ADDITIONS_3 = '{}';
 
 const service = require('../lib/access-service');
 const contentAccess = require('../lib/content-access');
+const serviceWorker = fs.readFileSync(path.join(__dirname, '..', 'sw.js'), 'utf8');
 
 test('DOUG - SKOOL exposes its own content selector and existing recipient MAP', () => {
   assert.equal(contentAccess.isContentSelectorEnabled(SKOOL_ID), true);
@@ -34,6 +37,8 @@ test('DOUG - SKOOL exposes its own content selector and existing recipient MAP',
   assert.equal(contents.length, 1);
   assert.equal(contents[0].key, CONTENT_KEY);
   assert.equal(contents[0].label, 'DOUG - SKOOL');
+  assert.equal(contents[0].url, 'https://www.skool.com/');
+  assert.match(serviceWorker, /"doug-skool":\s*"https:\/\/www\.skool\.com\/"/);
   assert.equal(contents[0].available, true);
   assert.deepEqual(
     contents[0].recipients,
