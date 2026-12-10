@@ -29,9 +29,11 @@ jobs:
       - name: Package Browser Read
         run: |
           mkdir -p dist
-          zip -r "dist/Browser-Read-v1.3.81-Skool-Clean-Reload.zip" browser-read-any-site-extension \
-            -x "browser-read-any-site-extension/node_modules/*" \
-               "browser-read-any-site-extension/.git/*"
+          cd browser-read-any-site-extension
+          zip -r "$GITHUB_WORKSPACE/dist/Browser-Read-v1.3.81-Skool-Clean-Reload.zip" \
+            manifest.json blocked.html blocked.js content.js sw.js options.html options.js \
+            combo-auth-session.js combo-launch.html combo-launch.js combo-links.html combo-links.js \
+            combo-permission.html combo-permission.js zoom-client.js zoom-client-main.js lib
 
       - name: Upload installable package
         uses: actions/upload-artifact@v4
