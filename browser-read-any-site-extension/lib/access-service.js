@@ -15,6 +15,7 @@ const BROWSER_READ_RUNTIME_IDS = new Set([
   RENAUX_BROWSER_READ_RUNTIME_ID
 ]);
 const CONTENT_SELECTOR_RECIPIENT_MAP_IDS = Object.freeze([
+  "jncbkkimmoapjemleedmklnlgiioiffj",
   "ngjacbpbiegcnfkinikfpdkcplhejael",
   "kjadaimbcapjhdfeafmopnbfdbgofdko",
   "ebfndfgcpnomfmbnpfhnghbemgogoehl"
