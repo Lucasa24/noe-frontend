@@ -31,7 +31,7 @@ test('Skool Browser Read identifies the exact profile and companion extension ID
   assert.match(source, /SKOOL_BROWSER_READ_ID = "jncbkkimmoapjemleedmklnlgiioiffj"/);
   assert.match(source, /SKOOL_CLEAN_EXTENSION_ID = "ooiblmcdghfoadkjeinadlkdkefejioc"/);
   assert.ok(manifest.permissions.includes('management'));
-  assert.equal(manifest.version, '1.3.83');
+  assert.equal(manifest.version, '1.3.84');
   assert.match(html, /id="reload-companion-extension"/);
 
   const context = {
