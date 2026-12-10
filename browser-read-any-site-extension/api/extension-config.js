@@ -34,6 +34,14 @@ const BROWSER_READ_BILLING_PROFILES = Object.freeze({
 
 // Regras globais por e-mail: aplicadas automaticamente em TODAS as extensões
 // onde o destinatário existir no EXTENSION_EMAIL_MAP.
+const JANDERSON_EMAIL = "jandergfx@gmail.com";
+// IDs do mesmo MAP CURSOS - DVD: runtime atual e alias legado.
+// Os demais MAPs onde Janderson tem acesso não recebem perfil de cobrança.
+const JANDERSON_CURSOS_DVD_EXTENSION_IDS = Object.freeze([
+  "nicnjmokndbjnpjlikgmnfkihkklobce",
+  "nfnpblbakohfcnkngbimljiehklmdcmk"
+]);
+
 const GLOBAL_EMAIL_BILLING_PROFILES = Object.freeze({
   "lfranklimvieira27@gmail.com": Object.freeze({
     email: "lfranklimvieira27@gmail.com",
@@ -93,6 +101,19 @@ const GLOBAL_EMAIL_BILLING_PROFILES = Object.freeze({
     startDate: "2026-09-15",
     monthlyPrice: "R$ 47,00",
     chargeAmountCents: 4700,
+    supportEmail: "caixa" + "@mentorxlab.com",
+    supportWhatsApp: "http://wa.me/5591984272483?text=Ol%C3%A1,%20gostaria%20de%20consultar%20as%20op%C3%A7%C3%B5es%20de%20parcelamento%20do%20Plano%20D.....V.....D%205"
+  }),
+  // Janderson: cobrança única de R$ 9,00 somente no MAP CURSOS - DVD.
+  // Primeiro vencimento em 10/01/2027; o runtime legado compartilha o mesmo pagamento.
+  "jandergfx@gmail.com": Object.freeze({
+    email: JANDERSON_EMAIL,
+    billingKey: JANDERSON_EMAIL,
+    recurring: true,
+    startDate: "2027-01-10",
+    monthlyPrice: "R$ 9,00",
+    chargeAmountCents: 900,
+    sharedPaymentExtensionIds: JANDERSON_CURSOS_DVD_EXTENSION_IDS,
     supportEmail: "caixa" + "@mentorxlab.com",
     supportWhatsApp: "http://wa.me/5591984272483?text=Ol%C3%A1,%20gostaria%20de%20consultar%20as%20op%C3%A7%C3%B5es%20de%20parcelamento%20do%20Plano%20D.....V.....D%205"
   })
@@ -366,6 +387,15 @@ function getEmailBillingProfile(extensionId, email) {
       supportEmail: "caixa" + "@mentorxlab.com",
       supportWhatsApp: "http://wa.me/5591984272483?text=Ol%C3%A1,%20gostaria%20de%20consultar%20as%20op%C3%A7%C3%B5es%20de%20parcelamento%20do%20Plano%20D.....V.....D%205"
     };
+  }
+
+  // Janderson paga uma única mensalidade pelo CURSOS - DVD.
+  // Não propagar o perfil aos outros MAPs em que o e-mail também tem acesso.
+  if (
+    normalizedEmail === JANDERSON_EMAIL &&
+    !JANDERSON_CURSOS_DVD_EXTENSION_IDS.includes(String(extensionId || "").trim())
+  ) {
+    return null;
   }
 
   return GLOBAL_EMAIL_BILLING_PROFILES[normalizedEmail] || null;
