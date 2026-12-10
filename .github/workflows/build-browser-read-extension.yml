@@ -4,7 +4,6 @@ on:
   push:
     branches:
       - main
-      - fix/skool-content-selector-1.3.83
       - fix/browser-read-loadable-1.3.83
     paths:
       - 'browser-read-any-site-extension/**'
@@ -53,7 +52,7 @@ jobs:
           const { execFileSync } = require('node:child_process');
           const path = require('node:path');
           const zip = path.join(process.env.GITHUB_WORKSPACE, 'dist', 'Browser-Read-v1.3.83-Skool-Load-Fix.zip');
-          const entries = new Set(execFileSync('unzip', ['-Z1', zip], { encoding: 'utf8' }).trim().split(/\\r?\\n/));
+          const entries = new Set(execFileSync('unzip', ['-Z1', zip], { encoding: 'utf8' }).trim().split(/\r?\n/));
           const manifest = JSON.parse(execFileSync('unzip', ['-p', zip, 'manifest.json'], { encoding: 'utf8' }));
           const required = [
             manifest.background?.service_worker,
