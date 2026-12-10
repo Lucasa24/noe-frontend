@@ -10,7 +10,7 @@ const ASIMOV = 'ngjacbpbiegcnfkinikfpdkcplhejael';
 const PIXEL = 'aachjpoooepljhlphhaplfijppgbjdfp';
 const ACADEMY_PASS_CLEAN = 'papoapfhfciiaaadmmondbdkfhgilbki';
 const DOUG = 'jncbkkimmoapjemleedmklnlgiioiffj';
-const RHawk = 'ebfndfgcpnomfmbnpfhnghbemgogoehl';
+const RHAWK = 'ebfndfgcpnomfmbnpfhnghbemgogoehl';
 const EMAIL = 'jandergfx@gmail.com';
 const NAME = 'Janderson';
 
@@ -20,7 +20,7 @@ const map = {
   [PIXEL]: { [NAME]: EMAIL },
   [ACADEMY_PASS_CLEAN]: { [NAME]: EMAIL },
   [DOUG]: { [NAME]: EMAIL },
-  [RHAwk]: { [NAME]: EMAIL }
+  [RHAWK]: { [NAME]: EMAIL }
 };
 process.env.EXTENSION_EMAIL_MAP = JSON.stringify(map);
 process.env.EXTENSION_EMAIL_MAP_OVERRIDES = '{}';
@@ -33,7 +33,7 @@ process.env.EXTENSION_EMAIL_MAP_BLACK2026_3 = '{}';
 process.env.EXTENSION_EMAIL_MAP_BLACK2026_4 = '{}';
 process.env.ALLOWED_EXTENSION_IDS = [
   DVD, DVD_LEGACY, COMBO_BROWSER_READ, ASIMOV, PIXEL,
-  ACADEMY_PASS_CLEAN, DOUG, RHawk
+  ACADEMY_PASS_CLEAN, DOUG, RHAWK
 ].join(',');
 
 const paymentLookups = [];
@@ -82,7 +82,7 @@ test('the same payment state is shared by the current and legacy CURSOS - DVD ID
 });
 
 test('Janderson has no billing profile on other MAPs or Combo Browser Read', async () => {
-  for (const extensionId of [COMBO_BROWSER_READ, ASIMOV, PIXEL, ACADEMY_PASS_CLEAN, DOUG, RHawk]) {
+  for (const extensionId of [COMBO_BROWSER_READ, ASIMOV, PIXEL, ACADEMY_PASS_CLEAN, DOUG, RHAWK]) {
     const result = await config.buildExtensionConfig(extensionId, today);
     assert.equal(result.pendingProfiles[NAME], undefined, extensionId);
     assert.equal(await config.resolvePendingProfile(extensionId, NAME), null, extensionId);
