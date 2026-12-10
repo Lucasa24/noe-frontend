@@ -59,7 +59,7 @@ test('DOUG - SKOOL keeps Agent and other recipients routed through its own MAP',
   );
   assert.equal(
     service.resolveRecipientEmail({ extensionId: SKOOL_ID, recipientKey: 'Sam' }),
-    'sam@example.test'
+    'samuelbuenopessoal@gmail.com'
   );
   assert.throws(
     () => contentAccess.resolveContentRecipientKey({
