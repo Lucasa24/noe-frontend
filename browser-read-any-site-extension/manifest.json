@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Browser Read Any Site",
-  "version": "1.3.82",
+  "version": "1.3.83",
   "description": "Combo Vitalicio: mantém o lease também em /club/<slug>/auth/logout e /auth/login nos clubes autorizados.",
   "permissions": [
     "scripting",
@@ -27,22 +27,10 @@
         "<all_urls>"
       ],
       "js": [
-        "content.js",
-        "zoom-client.js"
+        "content.js"
       ],
       "run_at": "document_start",
       "all_frames": true
-    },
-    {
-      "matches": [
-        "https://app.zoom.us/wc/*"
-      ],
-      "js": [
-        "zoom-client-main.js"
-      ],
-      "run_at": "document_start",
-      "all_frames": true,
-      "world": "MAIN"
     }
   ],
   "externally_connectable": {
