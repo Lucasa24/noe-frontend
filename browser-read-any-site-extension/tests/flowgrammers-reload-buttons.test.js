@@ -30,7 +30,7 @@ test('Flowgrammers Browser Read shows its own reload and the Flowgrammers Clean 
   assert.match(html, /id="reload-extension"/);
   assert.match(html, /id="reload-companion-extension"/);
   assert.ok(manifest.permissions.includes('management'));
-  assert.equal(manifest.version, '1.3.80');
+  assert.equal(manifest.version, '1.3.82');
 
   const ownButton = { textContent: '', disabled: false };
   const companionButton = { textContent: '', disabled: false, hidden: true };
@@ -39,6 +39,7 @@ test('Flowgrammers Browser Read shows its own reload and the Flowgrammers Clean 
   const context = {
     elements: { reloadButton: ownButton, companionReloadButton: companionButton },
     selectedContentKey: '',
+    isSkoolBrowserRead: () => false,
     isAcademyPassBrowserRead: () => false,
     isFlowgrammersBrowserRead: () => true,
     isSharedBrowserRead: () => false,
@@ -74,6 +75,7 @@ test('the first button reloads Browser Read itself from its own interface', asyn
       runtime: { reload: () => calls.push(['runtime.reload']) }
     },
     EXTENSION_CONFIG_CACHE_KEY: 'extensionConfigCache',
+    isSkoolBrowserRead: () => false,
     isAcademyPassBrowserRead: () => false,
     isFlowgrammersBrowserRead: () => true,
     window: { setTimeout: callback => { calls.push(['page-reload-scheduled']); return 1; } }
@@ -121,6 +123,7 @@ test('Flowgrammers Clean reload toggles only the identified extension and verifi
   const statuses = [];
   const button = { disabled: false, textContent: '♻ Recarregar Flowgrammers Clean' };
   const context = {
+    isSkoolBrowserRead: () => false,
     isAcademyPassBrowserRead: () => false,
     isFlowgrammersBrowserRead: () => true,
     isSharedBrowserRead: () => false,
