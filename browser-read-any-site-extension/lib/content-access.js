@@ -6,6 +6,8 @@ const PIXEL_AI_HUB_CONFIG_ID = "aachjpoooepljhlphhaplfijppgbjdfp";
 const COMBO_BROWSER_READ_RUNTIME_ID = "miipjameglmiodjjgghegcidmkiefmlg";
 const FLOWGRAMMERS_BROWSER_READ_RUNTIME_ID = "bioajcjmagbibhnleajecienfednodib";
 const FLOWGRAMMERS_CONTENT_KEY = "combo-flowgrammers-pro";
+const SKOOL_BROWSER_READ_RUNTIME_ID = "jncbkkimmoapjemleedmklnlgiioiffj";
+const DOUG_SKOOL_CONTENT_KEY = "doug-skool";
 const LINGUAGEM_SECRETA_BROWSER_READ_RUNTIME_ID = "khjkhgcjikniamfapkalobgapfpogfcm";
 const LINGUAGEM_SECRETA_CONTENT_KEY = "linguagem-secreta-rian-dutra-psicologia-design";
 const RENAUX_BROWSER_READ_RUNTIME_ID = "pecillnjjgjhippgfhankonbmnogohol";
@@ -23,6 +25,7 @@ const CONTENT_SELECTOR_EXTENSION_IDS = new Set([
   "njnehniaiehecdplafcbkdhhmjjcojfe",
   COMBO_BROWSER_READ_RUNTIME_ID,
   FLOWGRAMMERS_BROWSER_READ_RUNTIME_ID,
+  SKOOL_BROWSER_READ_RUNTIME_ID,
   LINGUAGEM_SECRETA_BROWSER_READ_RUNTIME_ID,
   RENAUX_BROWSER_READ_RUNTIME_ID,
 ]);
@@ -75,6 +78,15 @@ const COMBO_BROWSER_READ_ONLY_CONTENT_KEYS = new Set(Object.keys(COMBO_BROWSER_R
 
 function getAccessContentsForExtension(extensionId) {
   const normalizedExtensionId = String(extensionId || "").trim();
+
+  // DOUG - SKOOL is a dedicated selector and keeps its own existing recipient MAP.
+  if (normalizedExtensionId === SKOOL_BROWSER_READ_RUNTIME_ID) {
+    return [{
+      key: DOUG_SKOOL_CONTENT_KEY,
+      label: "DOUG - SKOOL",
+      allowedRecipientNames: null
+    }];
+  }
 
   // Dedicated course: its existing MAP is the source of recipient authorization.
   // Do not expose this item or its recipient list in the shared DVD selector.
@@ -130,6 +142,10 @@ function getContentSelectorConfigId(extensionId, contentKey = "") {
 
   if (!isContentSelectorEnabled(normalizedExtensionId)) {
     return normalizedExtensionId;
+  }
+
+  if (normalizedExtensionId === SKOOL_BROWSER_READ_RUNTIME_ID) {
+    return SKOOL_BROWSER_READ_RUNTIME_ID;
   }
 
   if (normalizedExtensionId === FLOWGRAMMERS_BROWSER_READ_RUNTIME_ID) {
