@@ -4,7 +4,7 @@ on:
   push:
     branches:
       - main
-      - fix/skool-content-selector-1.3.82
+      - fix/browser-read-loadable-1.3.83
     paths:
       - 'browser-read-any-site-extension/**'
       - '.github/workflows/build-browser-read-extension.yml'
@@ -33,18 +33,43 @@ jobs:
       - name: Run extension regression tests
         run: node --test browser-read-any-site-extension/tests/*.test.js
 
+      - name: Check JavaScript syntax
+        run: |
+          for file in browser-read-any-site-extension/*.js browser-read-any-site-extension/lib/*.js; do
+            node --check "$file"
+          done
+
       - name: Package Browser Read
         run: |
           mkdir -p dist
           cd browser-read-any-site-extension
-          zip -r "$GITHUB_WORKSPACE/dist/Browser-Read-v1.3.82-Skool-Content-Fix.zip" \
+          zip -r "$GITHUB_WORKSPACE/dist/Browser-Read-v1.3.83-Skool-Load-Fix.zip" \
             manifest.json blocked.html blocked.js content.js sw.js options.html options.js \
             combo-auth-session.js combo-launch.html combo-launch.js combo-links.html combo-links.js \
-            combo-permission.html combo-permission.js zoom-client.js zoom-client-main.js lib
+            combo-permission.html combo-permission.js lib
+          unzip -t "$GITHUB_WORKSPACE/dist/Browser-Read-v1.3.83-Skool-Load-Fix.zip"
+          node - <<'NODE'
+          const { execFileSync } = require('node:child_process');
+          const path = require('node:path');
+          const zip = path.join(process.env.GITHUB_WORKSPACE, 'dist', 'Browser-Read-v1.3.83-Skool-Load-Fix.zip');
+          const entries = new Set(execFileSync('unzip', ['-Z1', zip], { encoding: 'utf8' }).trim().split(/\r?\n/));
+          const manifest = JSON.parse(execFileSync('unzip', ['-p', zip, 'manifest.json'], { encoding: 'utf8' }));
+          const required = [
+            manifest.background?.service_worker,
+            manifest.options_page,
+            ...(manifest.content_scripts || []).flatMap(group => [...(group.js || []), ...(group.css || [])]),
+            ...(manifest.web_accessible_resources || []).flatMap(group => group.resources || []),
+            ...Object.values(manifest.icons || {}),
+            ...(typeof manifest.action?.default_icon === 'object' ? Object.values(manifest.action.default_icon) : [])
+          ].filter(Boolean);
+          const missing = required.filter(file => !entries.has(file));
+          if (missing.length) throw new Error('ZIP missing manifest assets: ' + missing.join(', '));
+          console.log('ZIP manifest assets verified:', required.length);
+          NODE
 
       - name: Upload installable package
         uses: actions/upload-artifact@v4
         with:
-          name: Browser-Read-v1.3.82-Skool-Content-Fix
-          path: dist/Browser-Read-v1.3.82-Skool-Content-Fix.zip
+          name: Browser-Read-v1.3.83-Skool-Load-Fix
+          path: dist/Browser-Read-v1.3.83-Skool-Load-Fix.zip
           retention-days: 14
