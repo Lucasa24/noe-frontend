@@ -4,13 +4,14 @@ const assert = require('node:assert/strict');
 const test = require('node:test');
 
 const CENTRAL = 'nicnjmokndbjnpjlikgmnfkihkklobce';
+const PIXEL = 'aachjpoooepljhlphhaplfijppgbjdfp';
 const COMBO_BROWSER_READ = 'miipjameglmiodjjgghegcidmkiefmlg';
 const ASIMOV = 'ngjacbpbiegcnfkinikfpdkcplhejael';
 const SUBIDO = 'kjadaimbcapjhdfeafmopnbfdbgofdko';
 const RHAWK = 'ebfndfgcpnomfmbnpfhnghbemgogoehl';
 const KETRIM_EMAIL = 'ketrym18@gmail.com';
 
-process.env.ALLOWED_EXTENSION_IDS = CENTRAL;
+process.env.ALLOWED_EXTENSION_IDS = [CENTRAL, PIXEL].join(',');
 process.env.EXTENSION_EMAIL_MAP = JSON.stringify({
   [CENTRAL]: {
     Ketrim: KETRIM_EMAIL,
@@ -18,6 +19,7 @@ process.env.EXTENSION_EMAIL_MAP = JSON.stringify({
     'Gabriel Solano': 'gabriel@example.com',
     'Daniel Lins': 'daniel@example.com'
   },
+  [PIXEL]: { Ketrim: KETRIM_EMAIL },
   [ASIMOV]: { Ketrim: KETRIM_EMAIL, 'Asimov Member': 'asimov@example.com' },
   [SUBIDO]: { Ketrim: KETRIM_EMAIL, 'Subido Member': 'subido@example.com' },
   [RHAWK]: { Ketrim: KETRIM_EMAIL, 'RHAWK Member': 'rhawk@example.com' }
@@ -106,4 +108,27 @@ test('Combo Browser Read includes Ketrim in AI CODING, EDU-LED GROWTH and AutoNe
       KETRIM_EMAIL
     );
   }
+});
+
+
+test('PIXEL AI HUB includes Ketrim from its dedicated MAP', () => {
+  const item = contentAccess.getPublicAccessContents(PIXEL)
+    .find((content) => content.key === 'pixel-ai-hub');
+
+  assert.ok(item, 'pixel-ai-hub');
+  assert.equal(item.available, true);
+  assert.ok(item.recipients.some((recipient) => recipient.key === 'Ketrim'));
+  assert.equal(contentAccess.getContentSelectorConfigId(PIXEL, 'pixel-ai-hub'), PIXEL);
+  assert.equal(
+    contentAccess.resolveContentRecipientKey({
+      extensionId: PIXEL,
+      contentKey: 'pixel-ai-hub',
+      recipientKey: 'Ketrim'
+    }),
+    'Ketrim'
+  );
+  assert.equal(
+    accessService.resolveRecipientEmail({ extensionId: PIXEL, recipientKey: 'Ketrim' }),
+    KETRIM_EMAIL
+  );
 });
