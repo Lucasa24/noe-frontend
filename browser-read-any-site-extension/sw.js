@@ -3503,6 +3503,13 @@ function getAllowedContentOrigins(state) {
     return [...ROTA100K_ALLOWED_ORIGINS];
   }
 
+  if (contentKey === "doug-skool") {
+    return Array.from(new Set([
+      ...(primaryOrigin ? [primaryOrigin] : []),
+      "https://files.skool.com"
+    ]));
+  }
+
   return primaryOrigin ? [primaryOrigin] : [];
 }
 
