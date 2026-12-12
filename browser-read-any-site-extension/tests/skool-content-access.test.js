@@ -39,6 +39,7 @@ test('DOUG - SKOOL exposes its own content selector and existing recipient MAP',
   assert.equal(contents[0].label, 'DOUG - SKOOL');
   assert.equal(contents[0].url, 'https://www.skool.com/');
   assert.match(serviceWorker, /"doug-skool":\s*"https:\/\/www\.skool\.com\/"/);
+  assert.match(serviceWorker, /contentKey === "doug-skool"[\s\S]*?"https:\/\/files\.skool\.com"/);
   assert.equal(contents[0].available, true);
   assert.deepEqual(
     contents[0].recipients,
