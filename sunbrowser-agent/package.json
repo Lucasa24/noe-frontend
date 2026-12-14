@@ -1,0 +1,15 @@
+{
+  "name": "sunbrowser-cdp-agent",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Agente sem extensao para conectar perfis AdsPower SunBrowser via Local API e CDP.",
+  "type": "commonjs",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "start": "node src/index.js",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "playwright-core": "^1.56.1"
+  }
+}
