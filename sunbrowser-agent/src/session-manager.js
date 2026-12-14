@@ -58,9 +58,12 @@ class SessionManager {
 
     for (const page of pages) {
       try {
+        const diagnostic = await inspectPage(page);
         results.push({
-          title: String(await page.title().catch(() => "")).slice(0, 200),
-          ...(await inspectPage(page))
+          ...(diagnostic.inspected
+            ? { title: String(await page.title().catch(() => "")).slice(0, 200) }
+            : {}),
+          ...diagnostic
         });
       } catch (error) {
         results.push({
