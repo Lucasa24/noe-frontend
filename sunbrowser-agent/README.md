@@ -14,20 +14,18 @@ Agente nativo para conectar diretamente aos perfis AdsPower SunBrowser pela Loca
 
 ## Arquitetura
 
-\`\`\`text
-Vercel / backend existente
-        |
-        | (integração de controle remoto será adicionada na próxima etapa)
-        v
-Windows VPS 24/7
-  - AdsPower Headless
-  - SunBrowser do perfil autorizado
-  - Node.js + Playwright Core
-  - SunBrowser CDP Agent
-        |
-        +-- AdsPower Local API: 127.0.0.1:50325
-        +-- CDP WebSocket: endpoint retornado por AdsPower
-\`\`\`
+    Vercel / backend existente
+            |
+            | (integração de controle remoto será adicionada na próxima etapa)
+            v
+    Windows VPS 24/7
+      - AdsPower Headless
+      - SunBrowser do perfil autorizado
+      - Node.js + Playwright Core
+      - SunBrowser CDP Agent
+            |
+            +-- AdsPower Local API: 127.0.0.1:50325
+            +-- CDP WebSocket: endpoint retornado por AdsPower
 
 A Vercel continua como backend de políticas e autorizações. O processo que controla o navegador precisa estar na mesma máquina que o AdsPower, por isso o agente roda no Windows VPS — não em uma função serverless da Vercel.
 
@@ -48,25 +46,22 @@ A Vercel continua como backend de políticas e autorizações. O processo que co
 2. Gere uma API Key para a conta/equipe.
 3. Inicie o AdsPower no VPS em modo headless, conforme a documentação oficial. Exemplo no Windows (ajuste o caminho real do executável):
 
-\`\`\`powershell
-& "C:\\Program Files (x86)\\AdsPower\\AdsPower Global.exe" --headless=true --api-key="$env:ADSPOWER_API_KEY" --api-port=50325
-\`\`\`
+        $env:ADSPOWER_API_KEY = "COLE_A_CHAVE_NO_AMBIENTE_SEGURO"
+        & "C:\Program Files (x86)\AdsPower\AdsPower Global.exe" --headless=true --api-key="$env:ADSPOWER_API_KEY" --api-port=50325
 
 4. Confirme que a API local responde em **http://127.0.0.1:50325**.
 
-A API Key deve ser guardada no ambiente seguro do VPS. Não a envie no chat, não a coloque no GitHub e não exponha a porta 50325 à internet.
+A API Key deve ser guardada no ambiente seguro do VPS. Não a envie no chat, não a coloque no GitHub e não exponha a porta 50325 à internet. Use uma conta Windows dedicada e limite quem pode acessar o servidor, pois a inicialização headless recebe a chave como argumento do processo.
 
 ## Instalar o agente
 
 Na pasta **sunbrowser-agent**:
 
-\`\`\`powershell
-Copy-Item .env.example .env
-notepad .env
-npm install
-npm test
-npm start
-\`\`\`
+        Copy-Item .env.example .env
+        notepad .env
+        npm install
+        npm test
+        npm start
 
 Preencha no arquivo local **.env**:
 
@@ -74,6 +69,10 @@ Preencha no arquivo local **.env**:
 - **AGENT_TOKEN**: segredo aleatório com pelo menos 32 caracteres.
 - **ALLOWED_PROFILE_IDS=k1a6mcfc**.
 - **AUTO_ATTACH_PROFILE_ID=k1a6mcfc**.
+
+Para gerar um segredo aleatório no PowerShell:
+
+        [Convert]::ToBase64String([Security.Cryptography.RandomNumberGenerator]::GetBytes(32))
 
 O arquivo **.env** não deve ser enviado ao GitHub.
 
@@ -87,7 +86,7 @@ No Windows VPS, use o **Agendador de Tarefas** para iniciar o processo no boot:
 - Recuperação: reiniciar a tarefa se o processo falhar.
 - Executar com uma conta Windows dedicada que tenha acesso aos dados locais do AdsPower.
 
-O agente fica ativo enquanto o VPS estiver ligado. Desligar o computador pessoal não interrompe o VPS.
+O agente fica ativo enquanto o VPS estiver ligado. Desligar o computador pessoal não interrompe o VPS. O próprio perfil SunBrowser também precisa permanecer hospedado e ativo no VPS para receber automações.
 
 ## Endpoints locais
 
@@ -100,10 +99,8 @@ O servidor escuta somente em **127.0.0.1**; não abra a porta publicamente.
 
 Exemplo:
 
-\`\`\`powershell
-$headers = @{ Authorization = "Bearer $env:AGENT_TOKEN" }
-Invoke-RestMethod -Uri "http://127.0.0.1:8787/v1/profiles/k1a6mcfc/inspect" -Method Post -Headers $headers
-\`\`\`
+        $headers = @{ Authorization = "Bearer $env:AGENT_TOKEN" }
+        Invoke-RestMethod -Uri "http://127.0.0.1:8787/v1/profiles/k1a6mcfc/inspect" -Method Post -Headers $headers
 
 ## Segurança e limites
 
@@ -122,4 +119,5 @@ Invoke-RestMethod -Uri "http://127.0.0.1:8787/v1/profiles/k1a6mcfc/inspect" -Met
 3. Executar o diagnóstico e validar a lista de abas/elementos.
 4. Mapear as regras existentes do Skool Clean.
 5. Migrar o Browser Read Core e o bloqueio por código para um módulo nativo injetado via CDP, mantendo a identidade lógica DOUG - SKOOL no backend.
-6. Só depois testar alterações de DOM em tempo real e habilitar outros perfis, um de cada vez.
+6. Adicionar o canal seguro de comandos entre Vercel e o agente remoto.
+7. Só depois testar alterações de DOM em tempo real e habilitar outros perfis, um de cada vez.
