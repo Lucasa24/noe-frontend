@@ -48,3 +48,15 @@ test("agent token and listener must be configured safely", () => {
 
   assert.throws(() => validateRuntimeConfig(config), /AGENT_TOKEN_must_have_at_least_32_characters/);
 });
+
+test("rejects the public example token even when it is long enough", () => {
+  const config = loadConfig({
+    ADSPOWER_API_KEY: "test",
+    AGENT_TOKEN: "replace-with-at-least-32-random-characters"
+  });
+
+  assert.throws(
+    () => validateRuntimeConfig(config),
+    /AGENT_TOKEN_must_be_a_real_secret/
+  );
+});
