@@ -29,18 +29,25 @@ async function main() {
   });
 
   if (config.autoAttachProfileId) {
-    manager.attach(config.autoAttachProfileId)
-      .then((session) => {
-        process.stdout.write(
-          "Attached to AdsPower profile " + session.profileId + " via CDP\n"
-        );
-      })
-      .catch((error) => {
+    const attachPilot = async () => {
+      try {
+        const session = await manager.attach(config.autoAttachProfileId);
+        if (!attachPilot.connectedOnce) {
+          attachPilot.connectedOnce = true;
+          process.stdout.write(
+            "Attached to AdsPower profile " + session.profileId + " via CDP\n"
+          );
+        }
+      } catch (error) {
         process.stderr.write(
-          "Initial profile attach failed: " +
+          "Profile attach/reconnect pending: " +
           (error instanceof Error ? error.message : "unknown_error") + "\n"
         );
-      });
+      }
+    };
+
+    void attachPilot();
+    setInterval(attachPilot, 15000);
   }
 }
 
