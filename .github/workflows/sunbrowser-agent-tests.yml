@@ -1,0 +1,29 @@
+name: SunBrowser Agent Tests
+
+on:
+  push:
+    branches:
+      - feature/sunbrowser-cdp-agent
+    paths:
+      - "sunbrowser-agent/**"
+      - ".github/workflows/sunbrowser-agent-tests.yml"
+  pull_request:
+    paths:
+      - "sunbrowser-agent/**"
+      - ".github/workflows/sunbrowser-agent-tests.yml"
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: sunbrowser-agent
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --ignore-scripts
+      - run: npm test
+      - run: node --check src/index.js
+      - run: node --check src/session-manager.js
