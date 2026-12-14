@@ -48,8 +48,11 @@ function validateRuntimeConfig(config) {
     throw new Error("missing_ADSPOWER_API_KEY");
   }
 
-  if (config.agentToken.length < 32) {
-    throw new Error("AGENT_TOKEN_must_have_at_least_32_characters");
+  if (
+    config.agentToken.length < 32 ||
+    config.agentToken.startsWith("replace-with-")
+  ) {
+    throw new Error("AGENT_TOKEN_must_be_a_real_secret_of_at_least_32_characters");
   }
 
   if (!Number.isInteger(config.port) || config.port < 1 || config.port > 65535) {
