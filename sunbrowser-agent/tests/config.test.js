@@ -46,7 +46,10 @@ test("agent token and listener must be configured safely", () => {
     AGENT_HOST: "0.0.0.0"
   });
 
-  assert.throws(() => validateRuntimeConfig(config), /AGENT_TOKEN_must_have_at_least_32_characters/);
+  assert.throws(
+    () => validateRuntimeConfig(config),
+    /AGENT_TOKEN_must_be_a_real_secret/
+  );
 });
 
 test("rejects the public example token even when it is long enough", () => {
