@@ -14,6 +14,7 @@ class SessionManager {
     this.allowedProfileIds = allowedProfileIds;
     this.chromium = chromiumImpl;
     this.sessions = new Map();
+    this.pending = new Map();
   }
 
   async attach(profileId) {
@@ -24,6 +25,24 @@ class SessionManager {
       return existing;
     }
 
+    const pending = this.pending.get(id);
+    if (pending) {
+      return pending;
+    }
+
+    const attachPromise = this.attachNewSession(id);
+    this.pending.set(id, attachPromise);
+
+    try {
+      return await attachPromise;
+    } finally {
+      if (this.pending.get(id) === attachPromise) {
+        this.pending.delete(id);
+      }
+    }
+  }
+
+  async attachNewSession(id) {
     const endpoint = await this.adspower.ensureProfile(id);
     const browser = await this.chromium.connectOverCDP(endpoint, { timeout: 30000 });
     const contexts = browser.contexts();
