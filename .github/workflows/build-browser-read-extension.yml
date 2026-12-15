@@ -73,6 +73,6 @@ jobs:
       - name: Upload installable package
         uses: actions/upload-artifact@v4
         with:
-          name: Browser-Read-v1.3.86-Skool-Clean-Unified
+          name: Browser-Read-v1.3.87-Skool-Clean-Unified
           path: dist/Browser-Read-v1.3.87-Skool-Clean-Unified.zip
           retention-days: 14
