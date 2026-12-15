@@ -9,7 +9,7 @@ const SKOOL_ID = 'jncbkkimmoapjemleedmklnlgiioiffj';
 const CENTRAL_ID = 'nicnjmokndbjnpjlikgmnfkihkklobce';
 const CONTENT_KEY = 'doug-skool';
 
-process.env.ALLOWED_EXTENSION_IDS = CENTRAL_ID;
+process.env.ALLOWED_EXTENSION_IDS = [CENTRAL_ID, SKOOL_ID].join(',');
 process.env.EXTENSION_EMAIL_MAP = JSON.stringify({
   [SKOOL_ID]: {
     Agent: 'agent@example.test',
