@@ -1,6 +1,6 @@
 # Browser Read Any Site
 
-Extensao para Chrome/Edge com permissao de leitura em qualquer site e bloqueio de navegacao por codigo temporario.
+Extensao para Chrome/Edge com permissao de leitura em qualquer site, bloqueio por codigo temporario e filtro Skool Clean integrado.
 
 ## O que ela faz agora
 
@@ -11,6 +11,12 @@ Extensao para Chrome/Edge com permissao de leitura em qualquer site e bloqueio d
 - Envia o codigo para um webhook HTTP configurado, para que o seu backend encaminhe o email para o destinatario selecionado.
 - Libera a navegacao apenas depois que o usuario cola o codigo correto na tela de bloqueio.
 - Mostra badge `LOCK`, `OPEN`, `CFG` ou `ERR` para indicar o estado atual.
+
+### Filtro Skool Clean integrado
+
+A partir da versao 1.3.86, o filtro de perfil, publicacoes e comentarios do Skool Clean faz parte do proprio Browser Read. O filtro roda em paginas do Skool e do Loom, enquanto o bloqueio por codigo e a liberacao de `files.skool.com` continuam sob o controle do service worker do Browser Read.
+
+A identidade usada pelo filtro fica centralizada em `skool-clean-config.js`; a logica de deteccao e ocultacao fica em `skool-clean.js`. O pacote unificado nao carrega o service worker independente do Skool Clean nem sua tela de bloqueio separada.
 
 ### Recarga diretamente pela tela do Browser Read
 
@@ -61,7 +67,7 @@ ALERT_EMAIL_FROM="Alerta de Desbloqueio <seu-email@seudominio.com>"
 WEBHOOK_TOKEN=troque-por-um-token-forte
 SIGNING_SECRET=troque-por-uma-chave-longa-e-aleatoria
 CODE_TTL_MINUTES=10
-ALLOWED_EXTENSION_IDS=
+ALLOWED_EXTENSION_IDS=ID_DA_EXTENSAO_1,ID_DA_EXTENSAO_2
 EXTENSION_EMAIL_MAP={"abcdefghijklmnopabcdefghijklmnop":{"andre":"andre@gmail.com","maria":"maria@gmail.com"},"qrstuvwxyzabcdefqrstuvwxyzabcdef":"email2@gmail.com"}
 BLOB_READ_WRITE_TOKEN=vercel_blob_rw_seu_token
 BILLING_DATABASE_URL=postgresql://usuario:senha@host/banco
@@ -182,14 +188,19 @@ O frontend da extensao nao precisa mais salvar o email de destino localmente.
 Na pagina de opcoes da extensao, preencha:
 
 - `Webhook de envio`: `https://seu-projeto.vercel.app/api/send-code`
-- `Token do webhook`: o mesmo valor definido em `WEBHOOK_TOKEN`
+- `Token do webhook`: o valor vigente definido em `WEBHOOK_TOKEN` na Vercel.
 
-## Seguranca recomendada
+O token nao vem mais embutido no codigo-fonte nem no ZIP. Em uma instalacao nova, informe o token na pagina de opcoes. Instalacoes existentes podem manter o valor que ja estava salvo ate a rotacao do token.
+
+
+## Seguranca obrigatoria
 
 - Defina `SIGNING_SECRET` com um valor longo e aleatorio.
-- Defina `WEBHOOK_TOKEN` com um valor forte e preencha o mesmo token na extensao.
-- Se quiser restringir a instalacao de producao, preencha `ALLOWED_EXTENSION_IDS` com o ID final da extensao na Chrome Web Store ou no navegador alvo.
-- Use `CODE_TTL_MINUTES` para expirar o codigo rapido, por exemplo `5` ou `10`.
+- Defina `WEBHOOK_TOKEN` com um valor forte. O backend agora rejeita requisicoes quando essa variavel nao existe, quando o token nao e enviado ou quando ele esta incorreto.
+- Preencha `ALLOWED_EXTENSION_IDS` com os IDs reais das extensoes autorizadas, separados por virgula. O backend rejeita todas as extensoes quando a lista estiver vazia.
+- O token anterior ja esteve embutido no codigo-fonte e deve ser tratado como comprometido. Antes de publicar a nova versao, gere um novo `WEBHOOK_TOKEN` na Vercel e atualize o token salvo em cada perfil do navegador.
+- Use `CODE_TTL_MINUTES` para expirar o codigo rapidamente, por exemplo `5` ou `10`.
+
 
 ## Como configurar
 
@@ -207,7 +218,7 @@ Na pagina de opcoes da extensao, preencha:
 Extensoes pessoais instaladas por ZIP precisam ser atualizadas manualmente:
 
 1. Feche completamente o perfil do SunBrowser.
-2. Atualize a extensao usando o novo ZIP, que deve mostrar a versao `1.3.7`.
+2. Atualize a extensao usando o novo ZIP, que deve mostrar a versao `1.3.86`.
 3. Reabra o perfil e confira em `chrome://extensions` se o ID exibido existe em `EXTENSION_EMAIL_MAP`.
 4. Habilite o acesso **Em todos os sites**.
 5. Recarregue as abas que ja estavam abertas antes da atualizacao.
