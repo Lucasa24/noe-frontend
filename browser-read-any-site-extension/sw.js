@@ -6,7 +6,6 @@ const LAST_ACTIVE_TAB_KEY = "lastActiveTabSnapshot";
 const SESSION_KEY = "browserSessionId";
 const EXTENSION_CONFIG_CACHE_KEY = "extensionConfigCache";
 const DEFAULT_WEBHOOK_URL = "https://noe-frontend.vercel.app/api/send-code";
-const DEFAULT_WEBHOOK_TOKEN = "b4b7f9f9e7c64f3d9c1a8d2f6e3b7a91";
 const BLOCKED_PAGE_PATH = "blocked.html";
 const TEMP_DISABLE_BROWSER_LOCK = false;
 const EXTENSION_CONFIG_CACHE_SCHEMA_VERSION = 4;
@@ -548,7 +547,7 @@ async function getAuthConfig() {
   const config = data[AUTH_CONFIG_KEY] || {};
   return {
     webhookUrl: String(config.webhookUrl || DEFAULT_WEBHOOK_URL).trim(),
-    webhookToken: String(config.webhookToken || DEFAULT_WEBHOOK_TOKEN).trim()
+    webhookToken: String(config.webhookToken || "").trim()
   };
 }
 
@@ -2753,7 +2752,7 @@ async function requestRemoteExtensionConfig(config) {
 function getDefaultAuthConfig() {
   return {
     webhookUrl: DEFAULT_WEBHOOK_URL,
-    webhookToken: DEFAULT_WEBHOOK_TOKEN
+    webhookToken: ""
   };
 }
 
