@@ -8,7 +8,8 @@ const BROWSER_READ_RUNTIME_IDS = new Set([
   "aachjpoooepljhlphhaplfijppgbjdfp",
   "hbokpkaoocpcecbfgfadoplblcfannke",
   "njnehniaiehecdplafcbkdhhmjjcojfe",
-  "miipjameglmiodjjgghegcidmkiefmlg"
+  "miipjameglmiodjjgghegcidmkiefmlg",
+  "ndicahlhcldlopbcpgddleghnanhfcnc"
 ]);
 
 const RAONY_EMAIL = "raony-oliveira@hotmail.com";
