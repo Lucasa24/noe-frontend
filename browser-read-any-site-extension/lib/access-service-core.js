@@ -403,7 +403,7 @@ function assertAllowedExtension(extensionId) {
     .filter(Boolean);
 
   if (allowList.length === 0) {
-    return;
+    throw createError("extension_allowlist_not_configured", 503);
   }
 
   const configExtensionId = resolveExtensionConfigId(normalizedExtensionId);
