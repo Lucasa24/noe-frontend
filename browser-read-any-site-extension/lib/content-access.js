@@ -12,6 +12,7 @@ const LINGUAGEM_SECRETA_BROWSER_READ_RUNTIME_ID = "khjkhgcjikniamfapkalobgapfpog
 const LINGUAGEM_SECRETA_CONTENT_KEY = "linguagem-secreta-rian-dutra-psicologia-design";
 const RENAUX_BROWSER_READ_RUNTIME_ID = "pecillnjjgjhippgfhankonbmnogohol";
 const BROWSER_READ_ANY_SITE_RUNTIME_ID = "ndicahlhcldlopbcpgddleghnanhfcnc";
+const FORMACAO_SOCIAL_MEDIA_MAP_ID = "vincisociety-social-media-tay-dantas";
 const RENAUX_CONTENT_KEY = "renaux-estrategistas-mkt360";
 const COMBO_BROWSER_READ_CONTENT_MAP_IDS = Object.freeze({
   "asimov": "ngjacbpbiegcnfkinikfpdkcplhejael",
@@ -33,6 +34,12 @@ const CONTENT_SELECTOR_EXTENSION_IDS = new Set([
 ]);
 
 const ACCESS_CONTENTS = [
+  {
+    key: "formacao-social-media-tay-dantas",
+    label: "Formação Social Media - Tay Dantas",
+    url: "https://vincisociety.curseduca.pro/",
+    allowedRecipientNames: ["bobs.fisio@gmail.com","ramondepicos@gmail.com","isasmlima@gmail.com","jirlanof@gmail.com"]
+  },
   { key: "claude-code-architect", label: "Claude Code Architect", url: "https://hotmart.com/pt-br/club/aisac-foundation/", allowedRecipientNames: ["Deivis", "LGA", "Janderson", "~ Solicitar Ativação com Adm", "Lira", "Moisés", "Daniel Lins", "Jonatas Gomes", "John", "Victor", "Eduardo", "Ana Schneider", "XPaiva2016", "FlavioJrEcom", "Ponteiroos", "Euzebio Rodrigues", "Will — DVD Completo", "Lohran", "Michel", "Lucas Boechat", "Anna Cursos Gade", "Arcanjo Vasconcelos", "Nayara Andrade", "Gino Palma Jr.", "Rafael Cruz", "Inova Produtos", "liamgton@gmail.com", "Ketrim"] },
   { key: "academy-pass", label: "Academy Pass", url: "https://app.academypass.ai/", allowedRecipientNames: ["Hugo", "Janderson", "~ Solicitar Ativação com Adm", "Sam", "Gabriel Solano", "Lira", "Moisés", "Jonatas Gomes", "Solano", "John", "Jony", "Ana Schneider", "XPaiva2016", "FlavioJrEcom", "Euzebio Rodrigues", "Will — DVD Completo", "Lohran", "Michel", "Ruan Malta", "Anna Cursos Gade", "Nayara Andrade", "Higor A7X", "Barlatay", "Damasceno", "liamgton@gmail.com", "ramondepicos@gmail.com"] },
   {
@@ -81,6 +88,7 @@ const COMBO_BROWSER_READ_ONLY_CONTENT_KEYS = new Set(Object.keys(COMBO_BROWSER_R
 // Primeira etapa do Browser Read Any Site: somente conteúdos com origem de
 // autenticação própria, sem misturar os clubes Hotmart nem fluxos ainda sem URL.
 const BROWSER_READ_ANY_SITE_CONTENT_KEYS = new Set([
+  "formacao-social-media-tay-dantas",
   "academy-pass",
   "comunidade-growth-hackers",
   "ai-coding",
@@ -172,6 +180,11 @@ function getContentSelectorConfigId(extensionId, contentKey = "") {
 
   if (normalizedExtensionId === FLOWGRAMMERS_BROWSER_READ_RUNTIME_ID) {
     return FLOWGRAMMERS_BROWSER_READ_RUNTIME_ID;
+  }
+
+  if (normalizedExtensionId === BROWSER_READ_ANY_SITE_RUNTIME_ID &&
+      normalizedContentKey === "formacao-social-media-tay-dantas") {
+    return FORMACAO_SOCIAL_MEDIA_MAP_ID;
   }
 
   if (normalizedContentKey === "pixel-ai-hub") {
