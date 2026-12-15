@@ -1,6 +1,5 @@
 const AUTH_CONFIG_KEY = "authConfig";
 const DEFAULT_WEBHOOK_URL = "https://noe-frontend.vercel.app/api/send-code";
-const DEFAULT_WEBHOOK_TOKEN = "b4b7f9f9e7c64f3d9c1a8d2f6e3b7a91";
 
 const webhookUrlInput = document.getElementById("webhook-url");
 const webhookTokenInput = document.getElementById("webhook-token");
@@ -24,7 +23,7 @@ async function init() {
   const config = stored[AUTH_CONFIG_KEY] || {};
   const defaultConfig = {
     webhookUrl: DEFAULT_WEBHOOK_URL,
-    webhookToken: DEFAULT_WEBHOOK_TOKEN
+    webhookToken: ""
   };
   const resolvedConfig = {
     webhookUrl: String(config.webhookUrl || defaultConfig.webhookUrl).trim(),
@@ -52,6 +51,10 @@ async function saveConfig() {
 
   if (!isValidWebhookUrl(payload.webhookUrl)) {
     setStatus("Use uma URL HTTPS terminando com /api/send-code.");
+    return;
+  }
+  if (!payload.webhookToken) {
+    setStatus("Informe o token vigente configurado em WEBHOOK_TOKEN na Vercel.");
     return;
   }
 
