@@ -134,7 +134,8 @@ function getAccessContentsForExtension(extensionId) {
   if (normalizedExtensionId === CONTENT_SELECTOR_CONFIG_ID ||
       normalizedExtensionId === "nfnpblbakohfcnkngbimljiehklmdcmk") {
     return ACCESS_CONTENTS
-      .filter((item) => !COMBO_BROWSER_READ_ONLY_CONTENT_KEYS.has(item.key) &&
+      .filter((item) => item.key !== FORMACAO_SOCIAL_MEDIA_CONTENT_KEY &&
+        !COMBO_BROWSER_READ_ONLY_CONTENT_KEYS.has(item.key) &&
         item.key !== "mkt360-programa-marketing-360-camila-renaux" &&
         (item.key !== ROTA100K_CONTENT_KEY || normalizedExtensionId === CONTENT_SELECTOR_CONFIG_ID))
       .map((item) => item.key === RENAUX_CONTENT_KEY
@@ -144,6 +145,7 @@ function getAccessContentsForExtension(extensionId) {
 
   // A Rota100K integrada é exclusiva do seletor Cursos DVD principal.
   return ACCESS_CONTENTS.filter((item) =>
+    item.key !== FORMACAO_SOCIAL_MEDIA_CONTENT_KEY &&
     !COMBO_BROWSER_READ_ONLY_CONTENT_KEYS.has(item.key) &&
     (item.key !== ROTA100K_CONTENT_KEY || normalizedExtensionId === CONTENT_SELECTOR_CONFIG_ID)
   );
