@@ -4,6 +4,8 @@ Extensao para Chrome/Edge com permissao de leitura em qualquer site, bloqueio po
 
 ## O que ela faz agora
 
+- O catálogo da primeira etapa, com URLs e destinatários isolados por conteúdo, está em [PRIMEIRA_EXTENSAO_CATALOGO.md](./PRIMEIRA_EXTENSAO_CATALOGO.md). A Formação Social Media — Tay Dantas aparece como prioridade de teste.
+
 - Continua declarando `host_permissions` com `<all_urls>`.
 - Injeta `content.js` em qualquer site e mostra uma tela de bloqueio no topo da pagina.
 - Invalida a liberacao anterior quando o navegador e aberto de novo, exigindo um novo codigo a cada nova sessao do navegador.
