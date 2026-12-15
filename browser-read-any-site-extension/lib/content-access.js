@@ -11,6 +11,7 @@ const DOUG_SKOOL_CONTENT_KEY = "doug-skool";
 const LINGUAGEM_SECRETA_BROWSER_READ_RUNTIME_ID = "khjkhgcjikniamfapkalobgapfpogfcm";
 const LINGUAGEM_SECRETA_CONTENT_KEY = "linguagem-secreta-rian-dutra-psicologia-design";
 const RENAUX_BROWSER_READ_RUNTIME_ID = "pecillnjjgjhippgfhankonbmnogohol";
+const BROWSER_READ_ANY_SITE_RUNTIME_ID = "ndicahlhcldlopbcpgddleghnanhfcnc";
 const RENAUX_CONTENT_KEY = "renaux-estrategistas-mkt360";
 const COMBO_BROWSER_READ_CONTENT_MAP_IDS = Object.freeze({
   "asimov": "ngjacbpbiegcnfkinikfpdkcplhejael",
@@ -28,6 +29,7 @@ const CONTENT_SELECTOR_EXTENSION_IDS = new Set([
   SKOOL_BROWSER_READ_RUNTIME_ID,
   LINGUAGEM_SECRETA_BROWSER_READ_RUNTIME_ID,
   RENAUX_BROWSER_READ_RUNTIME_ID,
+  BROWSER_READ_ANY_SITE_RUNTIME_ID,
 ]);
 
 const ACCESS_CONTENTS = [
@@ -76,8 +78,26 @@ const COMBO_BROWSER_READ_CONTENT_KEYS = new Set([
 ]);
 const COMBO_BROWSER_READ_ONLY_CONTENT_KEYS = new Set(Object.keys(COMBO_BROWSER_READ_CONTENT_MAP_IDS));
 
+// Primeira etapa do Browser Read Any Site: somente conteúdos com origem de
+// autenticação própria, sem misturar os clubes Hotmart nem fluxos ainda sem URL.
+const BROWSER_READ_ANY_SITE_CONTENT_KEYS = new Set([
+  "academy-pass",
+  "comunidade-growth-hackers",
+  "ai-coding",
+  "asimov",
+  "rhawk-pro",
+  "linguagem-secreta-rian-dutra-psicologia-design",
+  ROTA100K_CONTENT_KEY,
+  "mkt360-programa-marketing-360-camila-renaux",
+  "formacao-estrategistas-de-marketing-camila-renaux"
+]);
+
 function getAccessContentsForExtension(extensionId) {
   const normalizedExtensionId = String(extensionId || "").trim();
+
+  if (normalizedExtensionId === BROWSER_READ_ANY_SITE_RUNTIME_ID) {
+    return ACCESS_CONTENTS.filter((item) => BROWSER_READ_ANY_SITE_CONTENT_KEYS.has(item.key));
+  }
 
   // DOUG - SKOOL is a dedicated selector and keeps its own existing recipient MAP.
   if (normalizedExtensionId === SKOOL_BROWSER_READ_RUNTIME_ID) {
@@ -158,7 +178,8 @@ function getContentSelectorConfigId(extensionId, contentKey = "") {
     return PIXEL_AI_HUB_CONFIG_ID;
   }
 
-  if (normalizedExtensionId === COMBO_BROWSER_READ_RUNTIME_ID &&
+  if ((normalizedExtensionId === COMBO_BROWSER_READ_RUNTIME_ID ||
+       normalizedExtensionId === BROWSER_READ_ANY_SITE_RUNTIME_ID) &&
       Object.prototype.hasOwnProperty.call(COMBO_BROWSER_READ_CONTENT_MAP_IDS, normalizedContentKey)) {
     return COMBO_BROWSER_READ_CONTENT_MAP_IDS[normalizedContentKey];
   }
