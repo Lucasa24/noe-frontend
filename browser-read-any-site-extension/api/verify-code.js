@@ -1,3 +1,4 @@
+const { assertWebhookAuthorized } = require("../lib/request-auth");
 const { verifyAccessChallenge } = require("../lib/access-service");
 
 module.exports = async (req, res) => {
@@ -17,7 +18,7 @@ module.exports = async (req, res) => {
   }
 
   try {
-    assertAuthorized(req);
+    assertWebhookAuthorized(req);
 
     const body = normalizeBody(req.body);
     const result = verifyAccessChallenge({
@@ -41,26 +42,9 @@ function setCorsHeaders(res) {
   res.setHeader("Access-Control-Allow-Headers", "Content-Type, Authorization");
 }
 
-function assertAuthorized(req) {
-  const expectedToken = process.env.WEBHOOK_TOKEN || "";
-  const providedToken = getBearerToken(req);
 
-  if (expectedToken && providedToken !== expectedToken) {
-    const error = new Error("unauthorized");
-    error.statusCode = 401;
-    throw error;
-  }
-}
 
-function getBearerToken(req) {
-  const header = String(req.headers.authorization || "");
 
-  if (!header.startsWith("Bearer ")) {
-    return "";
-  }
-
-  return header.slice("Bearer ".length).trim();
-}
 
 function normalizeBody(body) {
   if (!body) {
