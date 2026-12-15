@@ -12,7 +12,8 @@ const BROWSER_READ_RUNTIME_IDS = new Set([
   "njnehniaiehecdplafcbkdhhmjjcojfe",
   "miipjameglmiodjjgghegcidmkiefmlg",
   LINGUAGEM_SECRETA_BROWSER_READ_RUNTIME_ID,
-  RENAUX_BROWSER_READ_RUNTIME_ID
+  RENAUX_BROWSER_READ_RUNTIME_ID,
+  "ndicahlhcldlopbcpgddleghnanhfcnc"
 ]);
 const CONTENT_SELECTOR_RECIPIENT_MAP_IDS = Object.freeze([
   "jncbkkimmoapjemleedmklnlgiioiffj",
