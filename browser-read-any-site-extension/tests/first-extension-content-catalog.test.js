@@ -50,6 +50,9 @@ test('Tay Dantas is the first Browser Read Any Site content and uses its own URL
   );
   assert.ok(process.env.ALLOWED_EXTENSION_IDS.split(',').includes(RUNTIME));
   assert.ok(process.env.ALLOWED_EXTENSION_IDS.split(',').includes(SOCIAL_MAP));
+
+  const generalDvdContents = contentAccess.getPublicAccessContents(CENTRAL);
+  assert.ok(!generalDvdContents.some((content) => content.key === CONTENT_KEY));
 });
 
 test('Tay Dantas does not inherit recipients from the general DVD MAP', () => {
