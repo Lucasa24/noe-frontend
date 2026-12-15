@@ -39,7 +39,8 @@ const EXTENSION_DISPLAY_NAMES = {
   ngjacbpbiegcnfkinikfpdkcplhejael: "Asimov",
   aachjpoooepljhlphhaplfijppgbjdfp: "PIXEL AI HUB",
   khjkhgcjikniamfapkalobgapfpogfcm: "Linguagem Secreta",
-  pecillnjjgjhippgfhankonbmnogohol: "Renaux - ESTRATEGISTAS - MKT360"
+  pecillnjjgjhippgfhankonbmnogohol: "Renaux - ESTRATEGISTAS - MKT360",
+  "ndicahlhcldlopbcpgddleghnanhfcnc": "Browser Read Any Site"
 };
 
 function createAccessChallenge({ extensionId, recipientEmail, reason }) {
