@@ -14,6 +14,12 @@ const RENAUX_BROWSER_READ_RUNTIME_ID = "pecillnjjgjhippgfhankonbmnogohol";
 const BROWSER_READ_ANY_SITE_RUNTIME_ID = "ndicahlhcldlopbcpgddleghnanhfcnc";
 const FORMACAO_SOCIAL_MEDIA_MAP_ID = "vincisociety-social-media-tay-dantas";
 const FORMACAO_SOCIAL_MEDIA_CONTENT_KEY = "formacao-social-media-tay-dantas";
+const FORMACAO_SOCIAL_MEDIA_RECIPIENT_LABELS = Object.freeze({
+  "bobs.fisio@gmail.com": "Bobs Fisio",
+  "ramondepicos@gmail.com": "Ramon de Picos",
+  "isasmlima@gmail.com": "Isa Lima",
+  "jirlanof@gmail.com": "Jirlan OF"
+});
 const RENAUX_CONTENT_KEY = "renaux-estrategistas-mkt360";
 const COMBO_BROWSER_READ_CONTENT_MAP_IDS = Object.freeze({
   "asimov": "ngjacbpbiegcnfkinikfpdkcplhejael",
@@ -203,7 +209,13 @@ function getPublicAccessContents(extensionId) {
       url: url || "",
       urls: Array.isArray(urls) ? urls.map((item) => String(item || "").trim()).filter(Boolean) : [],
       available: recipients.length > 0,
-      recipients: recipients.map(({ key: recipientKey, label: recipientLabel }) => ({ key: recipientKey, label: recipientLabel }))
+      recipients: recipients.map(({ key: recipientKey, label: recipientLabel }) => {
+        const isFormacaoSocialMedia = getContentSelectorConfigId(extensionId, key) === FORMACAO_SOCIAL_MEDIA_MAP_ID;
+        const displayLabel = isFormacaoSocialMedia
+          ? FORMACAO_SOCIAL_MEDIA_RECIPIENT_LABELS[String(recipientKey).trim().toLowerCase()] || recipientLabel
+          : recipientLabel;
+        return { key: recipientKey, label: displayLabel };
+      })
     };
   });
 }

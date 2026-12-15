@@ -49,6 +49,17 @@ test('Tay Dantas is the first Browser Read Any Site content and uses its own URL
     item.recipients.map((recipient) => recipient.key).sort(),
     [...EXPECTED_RECIPIENTS].sort()
   );
+
+  assert.deepEqual(
+    Object.fromEntries(item.recipients.map(({ key, label }) => [key, label])),
+    {
+      'bobs.fisio@gmail.com': 'Bobs Fisio',
+      'ramondepicos@gmail.com': 'Ramon de Picos',
+      'isasmlima@gmail.com': 'Isa Lima',
+      'jirlanof@gmail.com': 'Jirlan OF'
+    }
+  );
+  assert.ok(item.recipients.every(({ label }) => !label.includes('@')));
   assert.ok(process.env.ALLOWED_EXTENSION_IDS.split(',').includes(RUNTIME));
   assert.ok(process.env.ALLOWED_EXTENSION_IDS.split(',').includes(SOCIAL_MAP));
 
