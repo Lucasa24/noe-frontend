@@ -11,7 +11,8 @@ const EXPECTED_RECIPIENTS = [
   'bobs.fisio@gmail.com',
   'ramondepicos@gmail.com',
   'isasmlima@gmail.com',
-  'jirlanof@gmail.com'
+  'jirlanof@gmail.com',
+  'lucasalvarezempresa@gmail.com'
 ];
 
 process.env.ALLOWED_EXTENSION_IDS = CENTRAL;
@@ -56,7 +57,8 @@ test('Tay Dantas is the first Browser Read Any Site content and uses its own URL
       'bobs.fisio@gmail.com': 'Bobs Fisio',
       'ramondepicos@gmail.com': 'Ramon de Picos',
       'isasmlima@gmail.com': 'Isa Lima',
-      'jirlanof@gmail.com': 'Jirlan OF'
+      'jirlanof@gmail.com': 'Jirlan OF',
+      'lucasalvarezempresa@gmail.com': 'ADM'
     }
   );
   assert.ok(item.recipients.every(({ label }) => !label.includes('@')));
