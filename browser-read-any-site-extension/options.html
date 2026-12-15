@@ -92,8 +92,8 @@
         <label for="webhook-url">Webhook de envio</label>
         <input id="webhook-url" type="password" placeholder="https://seu-projeto.vercel.app/api/send-code" autocomplete="off" spellcheck="false" />
 
-        <label for="webhook-token">Token do webhook</label>
-        <input id="webhook-token" type="password" placeholder="Opcional" />
+        <label for="webhook-token">Token do webhook (obrigatório)</label>
+        <input id="webhook-token" type="password" placeholder="Token definido em WEBHOOK_TOKEN na Vercel" autocomplete="off" />
 
         <button id="save-config" type="button">Salvar configuracao</button>
         <div id="status" class="status"></div>
