@@ -2,6 +2,7 @@ const core = require("./access-service-core");
 
 const CONTENT_SELECTOR_CONFIG_ID = "nicnjmokndbjnpjlikgmnfkihkklobce";
 const PIXEL_AI_HUB_CONFIG_ID = "aachjpoooepljhlphhaplfijppgbjdfp";
+const FORMACAO_SOCIAL_MEDIA_MAP_ID = "vincisociety-social-media-tay-dantas";
 const LINGUAGEM_SECRETA_BROWSER_READ_RUNTIME_ID = "khjkhgcjikniamfapkalobgapfpogfcm";
 const RENAUX_BROWSER_READ_RUNTIME_ID = "pecillnjjgjhippgfhankonbmnogohol";
 const BROWSER_READ_RUNTIME_IDS = new Set([
@@ -12,13 +13,15 @@ const BROWSER_READ_RUNTIME_IDS = new Set([
   "njnehniaiehecdplafcbkdhhmjjcojfe",
   "miipjameglmiodjjgghegcidmkiefmlg",
   LINGUAGEM_SECRETA_BROWSER_READ_RUNTIME_ID,
-  RENAUX_BROWSER_READ_RUNTIME_ID
+  RENAUX_BROWSER_READ_RUNTIME_ID,
+  "ndicahlhcldlopbcpgddleghnanhfcnc"
 ]);
 const CONTENT_SELECTOR_RECIPIENT_MAP_IDS = Object.freeze([
   "jncbkkimmoapjemleedmklnlgiioiffj",
   "ngjacbpbiegcnfkinikfpdkcplhejael",
   "kjadaimbcapjhdfeafmopnbfdbgofdko",
-  "ebfndfgcpnomfmbnpfhnghbemgogoehl"
+  "ebfndfgcpnomfmbnpfhnghbemgogoehl",
+  FORMACAO_SOCIAL_MEDIA_MAP_ID
 ]);
 const STATIC_BROWSER_READ_RECIPIENTS = Object.freeze({
   Deivis: Object.freeze(["deivisriemer4" + "@gmail.com"]),
@@ -39,6 +42,12 @@ const STATIC_BROWSER_READ_RECIPIENTS = Object.freeze({
 });
 
 const STATIC_EXTENSION_RECIPIENTS = Object.freeze({
+  [FORMACAO_SOCIAL_MEDIA_MAP_ID]: Object.freeze({
+    "bobs.fisio@gmail.com": Object.freeze(["bobs.fisio@gmail.com"]),
+    "ramondepicos@gmail.com": Object.freeze(["ramondepicos@gmail.com"]),
+    "isasmlima@gmail.com": Object.freeze(["isasmlima@gmail.com"]),
+    "jirlanof@gmail.com": Object.freeze(["jirlanof@gmail.com"])
+  }),
   nfnpblbakohfcnkngbimljiehklmdcmk: Object.freeze({
     "Barlatay": Object.freeze(["barlatay" + "@gmail.com"]),
     "Arcanjo Vasconcelos": Object.freeze(["arcanjovasconcelos10" + "@gmail.com"]),

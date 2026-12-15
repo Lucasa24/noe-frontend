@@ -11,8 +11,10 @@ const BLOCKED_PAGE_PATH = "blocked.html";
 const TEMP_DISABLE_BROWSER_LOCK = false;
 const EXTENSION_CONFIG_CACHE_SCHEMA_VERSION = 4;
 const CONTENT_SELECTOR_EXTENSION_ID = "nicnjmokndbjnpjlikgmnfkihkklobce";
+const BROWSER_READ_ANY_SITE_RUNTIME_ID = "ndicahlhcldlopbcpgddleghnanhfcnc";
 const CONTENT_SELECTOR_EXTENSION_IDS = new Set([
   CONTENT_SELECTOR_EXTENSION_ID,
+  BROWSER_READ_ANY_SITE_RUNTIME_ID,
   "bioajcjmagbibhnleajecienfednodib",
   "nfnpblbakohfcnkngbimljiehklmdcmk",
   "miipjameglmiodjjgghegcidmkiefmlg",
