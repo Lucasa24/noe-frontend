@@ -13,6 +13,7 @@ const LINGUAGEM_SECRETA_CONTENT_KEY = "linguagem-secreta-rian-dutra-psicologia-d
 const RENAUX_BROWSER_READ_RUNTIME_ID = "pecillnjjgjhippgfhankonbmnogohol";
 const BROWSER_READ_ANY_SITE_RUNTIME_ID = "ndicahlhcldlopbcpgddleghnanhfcnc";
 const FORMACAO_SOCIAL_MEDIA_MAP_ID = "vincisociety-social-media-tay-dantas";
+const FORMACAO_SOCIAL_MEDIA_CONTENT_KEY = "formacao-social-media-tay-dantas";
 const RENAUX_CONTENT_KEY = "renaux-estrategistas-mkt360";
 const COMBO_BROWSER_READ_CONTENT_MAP_IDS = Object.freeze({
   "asimov": "ngjacbpbiegcnfkinikfpdkcplhejael",
@@ -35,7 +36,7 @@ const CONTENT_SELECTOR_EXTENSION_IDS = new Set([
 
 const ACCESS_CONTENTS = [
   {
-    key: "formacao-social-media-tay-dantas",
+    key: FORMACAO_SOCIAL_MEDIA_CONTENT_KEY,
     label: "Formação Social Media - Tay Dantas",
     url: "https://vincisociety.curseduca.pro/",
     allowedRecipientNames: ["bobs.fisio@gmail.com","ramondepicos@gmail.com","isasmlima@gmail.com","jirlanof@gmail.com"]
@@ -88,7 +89,7 @@ const COMBO_BROWSER_READ_ONLY_CONTENT_KEYS = new Set(Object.keys(COMBO_BROWSER_R
 // Primeira etapa do Browser Read Any Site: somente conteúdos com origem de
 // autenticação própria, sem misturar os clubes Hotmart nem fluxos ainda sem URL.
 const BROWSER_READ_ANY_SITE_CONTENT_KEYS = new Set([
-  "formacao-social-media-tay-dantas",
+  FORMACAO_SOCIAL_MEDIA_CONTENT_KEY,
   "academy-pass",
   "comunidade-growth-hackers",
   "ai-coding",
@@ -147,7 +148,8 @@ function getAccessContentsForExtension(extensionId) {
   if (normalizedExtensionId === CONTENT_SELECTOR_CONFIG_ID ||
       normalizedExtensionId === "nfnpblbakohfcnkngbimljiehklmdcmk") {
     return ACCESS_CONTENTS
-      .filter((item) => !COMBO_BROWSER_READ_ONLY_CONTENT_KEYS.has(item.key) &&
+      .filter((item) => item.key !== FORMACAO_SOCIAL_MEDIA_CONTENT_KEY &&
+        !COMBO_BROWSER_READ_ONLY_CONTENT_KEYS.has(item.key) &&
         item.key !== "mkt360-programa-marketing-360-camila-renaux" &&
         (item.key !== ROTA100K_CONTENT_KEY || normalizedExtensionId === CONTENT_SELECTOR_CONFIG_ID))
       .map((item) => item.key === RENAUX_CONTENT_KEY
@@ -157,6 +159,7 @@ function getAccessContentsForExtension(extensionId) {
 
   // A Rota100K integrada é exclusiva do seletor Cursos DVD principal.
   return ACCESS_CONTENTS.filter((item) =>
+    item.key !== FORMACAO_SOCIAL_MEDIA_CONTENT_KEY &&
     !COMBO_BROWSER_READ_ONLY_CONTENT_KEYS.has(item.key) &&
     (item.key !== ROTA100K_CONTENT_KEY || normalizedExtensionId === CONTENT_SELECTOR_CONFIG_ID)
   );
@@ -183,7 +186,7 @@ function getContentSelectorConfigId(extensionId, contentKey = "") {
   }
 
   if (normalizedExtensionId === BROWSER_READ_ANY_SITE_RUNTIME_ID &&
-      normalizedContentKey === "formacao-social-media-tay-dantas") {
+      normalizedContentKey === FORMACAO_SOCIAL_MEDIA_CONTENT_KEY) {
     return FORMACAO_SOCIAL_MEDIA_MAP_ID;
   }
 
