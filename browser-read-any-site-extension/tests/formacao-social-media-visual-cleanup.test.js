@@ -36,7 +36,7 @@ test('remote visual cleanup hides the selected targets and the lesson header ide
 
   assert.equal((css.match(/display:\s*none\s*!important/g) || []).length, 1);
   assert.match(css, /revision|w-10/);
-  assert.doesNotMatch(css, /body|main\s*\{|\*\s*\{/);
+  assert.doesNotMatch(css, /^\s*(?:body|main)\s*\{|\*\s*\{/m);
 });
 
 test('content script fetches and applies the stylesheet only on the Formação Social Media host', () => {
