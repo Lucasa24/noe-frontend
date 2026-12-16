@@ -18,11 +18,13 @@ test('Formação Social Media visual cleanup is delivered remotely for its exact
   assert.equal(styles[0].enabled, true);
 });
 
-test('remote visual cleanup keeps the five selected targets and does not hide parent page sections', () => {
+test('remote visual cleanup hides the selected targets and the lesson header identity without hiding the whole page', () => {
   const css = getRemoteSiteStyles(RUNTIME_ID)[0].css;
   const selectors = [
     'aside.vertical-menu.a-menu-glow > footer.border-t.mt-auto > div > div > h3.flex.items-center > div:nth-of-type(2) > div.flex.flex-row > p.font-bold.text-2xs',
     'aside.vertical-menu.a-menu-glow > footer.border-t.mt-auto > div > div > h3.flex.items-center > div.relative:nth-of-type(1)',
+    'body [class~="items-center"]:has(> [class~="rounded-full"][class~="w-10"][class~="h-10"])',
+    'body [class~="items-center"]:has(> [class~="rounded-full"][class~="w-9"][class~="h-9"])',
     'main.font-app.flex .interactions-container button:has(svg.lucide-star)',
     '[role="tabpanel"] div.comment.relative:has(.editor-container.w-full)',
     '[role="tabpanel"] div.flex.items-start > div.flex.items-center:has(> span.text-gray-800.border)'
@@ -33,7 +35,8 @@ test('remote visual cleanup keeps the five selected targets and does not hide pa
   }
 
   assert.equal((css.match(/display:\s*none\s*!important/g) || []).length, 1);
-  assert.doesNotMatch(css, /body|main\s*\{|\*\s*\{/);
+  assert.match(css, /revision|w-10/);
+  assert.doesNotMatch(css, /^\s*(?:body|main)\s*\{|\*\s*\{/m);
 });
 
 test('content script fetches and applies the stylesheet only on the Formação Social Media host', () => {
