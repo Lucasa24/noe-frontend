@@ -28,6 +28,21 @@
 
   const RENEWAL_CLEARANCES_KEY = "renewalClearances";
   const ACCOUNT_MENU_BUTTON_SELECTOR = 'button[aria-label="Menu da conta"]';
+  // Elementos visuais selecionados no SunBrowser Inspector para a Formação Social Media.
+  // As regras ficam isoladas no domínio do curso e não afetam outros sites.
+  const FORMacao_SOCIAL_MEDIA_VISUAL_CLEANUP_CSS = `
+    /* Perfil da lateral: rótulo da conta e avatar */
+    aside.vertical-menu.a-menu-glow > footer.border-t.mt-auto > div > div > h3.flex.items-center > div:nth-of-type(2) > div.flex.flex-row > p.font-bold.text-2xs,
+    aside.vertical-menu.a-menu-glow > footer.border-t.mt-auto > div > div > h3.flex.items-center > div.relative:nth-of-type(1),
+    /* Avaliação da aula: botão Avaliar e seus elementos internos */
+    main.font-app.flex .interactions-container button:has(svg.lucide-star),
+    /* Comentários: campo de escrita, anexo e avatar de identificação */
+    [role="tabpanel"] div.comment.relative:has(.editor-container.w-full),
+    [role="tabpanel"] div.flex.items-start > div.flex.items-center:has(> span.text-gray-800.border) {
+      display: none !important;
+    }
+  `;
+
 
   window.__BROWSER_READ_ANY_SITE__ = state;
 
@@ -603,6 +618,10 @@
       white-space: nowrap;
     }
   `;
+  if (location.hostname === "vincisociety.curseduca.pro") {
+    style.textContent += FORMacao_SOCIAL_MEDIA_VISUAL_CLEANUP_CSS;
+  }
+
   (document.head || document.documentElement).appendChild(style);
 
   installAccountMenuRemoval();
