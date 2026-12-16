@@ -23,8 +23,8 @@ test('remote visual cleanup hides the selected targets and the lesson header ide
   const selectors = [
     'aside.vertical-menu.a-menu-glow > footer.border-t.mt-auto > div > div > h3.flex.items-center > div:nth-of-type(2) > div.flex.flex-row > p.font-bold.text-2xs',
     'aside.vertical-menu.a-menu-glow > footer.border-t.mt-auto > div > div > h3.flex.items-center > div.relative:nth-of-type(1)',
-    'main.font-app.flex [class~="items-center"]:has(> [class~="rounded-full"][class~="w-10"][class~="h-10"])',
-    'main.font-app.flex [class~="items-center"]:has(> [class~="rounded-full"][class~="w-9"][class~="h-9"])',
+    'body [class~="items-center"]:has(> [class~="rounded-full"][class~="w-10"][class~="h-10"])',
+    'body [class~="items-center"]:has(> [class~="rounded-full"][class~="w-9"][class~="h-9"])',
     'main.font-app.flex .interactions-container button:has(svg.lucide-star)',
     '[role="tabpanel"] div.comment.relative:has(.editor-container.w-full)',
     '[role="tabpanel"] div.flex.items-start > div.flex.items-center:has(> span.text-gray-800.border)'
