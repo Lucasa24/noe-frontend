@@ -13,13 +13,13 @@ const source = fs.readFileSync(
 test('visual cleanup is scoped to the Formação Social Media Curseduca host', () => {
   assert.match(
     source,
-    /if \(location\.hostname === "vincisociety\\.curseduca\\.pro"\) \{\s*style\.textContent \+= FORMacao_SOCIAL_MEDIA_VISUAL_CLEANUP_CSS;/
+    /if \(location\.hostname === "vincisociety\.curseduca\.pro"\) \{\s*style\.textContent \+= FORMACAO_SOCIAL_MEDIA_VISUAL_CLEANUP_CSS;/
   );
 });
 
 test('visual cleanup covers the five selected visual targets without removing parent page sections', () => {
   const cssMatch = source.match(
-    /const FORMacao_SOCIAL_MEDIA_VISUAL_CLEANUP_CSS = `([\s\S]*?)`;/
+    /const FORMACAO_SOCIAL_MEDIA_VISUAL_CLEANUP_CSS = `([\s\S]*?)`;/
   );
   assert.ok(cssMatch, 'cleanup CSS constant should exist');
 
