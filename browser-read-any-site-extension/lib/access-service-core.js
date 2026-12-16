@@ -147,6 +147,7 @@ function resolveRecipientTargets({ extensionId, fallbackEmail, recipientKey }) {
 }
 
 const RECIPIENT_DISPLAY_NAMES = Object.freeze({
+  "andre": "André",
   "liamgton@gmail.com": "Clayton",
   "ramondepicos@gmail.com": "Ramon",
   "inovaprodutoss@gmail.com": "Adriel"
@@ -431,6 +432,9 @@ function resolveExtensionConfigId(extensionId) {
 // Keep incremental recipients separate so legacy scalar mappings are never replaced.
 function getAdditionalRecipientEntries(extensionId) {
   const maps = [
+    // André: restauração aditiva dos cinco vínculos históricos confirmados.
+    // Este mapa tem menor precedência que os incrementais anteriores e nunca substitui um cadastro existente.
+    parseExtensionEmailMap(process.env.EXTENSION_EMAIL_MAP_ADDITIONS_4, "invalid_extension_email_map_additions_4"),
     parseExtensionEmailMap(process.env.EXTENSION_EMAIL_MAP_ADDITIONS_3, "invalid_extension_email_map_additions_3"),
     parseExtensionEmailMap(process.env.EXTENSION_EMAIL_MAP_ADDITIONS_2, "invalid_extension_email_map_additions_2")
   ];
