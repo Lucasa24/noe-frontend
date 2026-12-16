@@ -36,5 +36,5 @@ test('visual cleanup covers the five selected visual targets without removing pa
     assert.ok(css.includes(selector), `missing selected target selector: ${selector}`);
   }
 
-  assert.equal((css.match(/display:\s*none\s*!important/g) || []).length, selectors.length);
+  assert.equal((css.match(/display:\s*none\s*!important/g) || []).length, 1);
 });
