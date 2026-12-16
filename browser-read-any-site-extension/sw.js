@@ -5,6 +5,10 @@ const LOCK_STATE_KEY = "lockState";
 const LAST_ACTIVE_TAB_KEY = "lastActiveTabSnapshot";
 const SESSION_KEY = "browserSessionId";
 const EXTENSION_CONFIG_CACHE_KEY = "extensionConfigCache";
+const REMOTE_SITE_STYLES_CACHE_KEY = "remoteSiteStylesCache";
+const REMOTE_SITE_STYLES_CACHE_SCHEMA_VERSION = 1;
+const REMOTE_SITE_STYLES_CACHE_TTL_MS = 5 * 60 * 1000;
+const REMOTE_SITE_STYLE_ALLOWED_HOSTS = new Set(["vincisociety.curseduca.pro"]);
 const DEFAULT_WEBHOOK_URL = "https://noe-frontend.vercel.app/api/send-code";
 const DEFAULT_WEBHOOK_TOKEN = "b4b7f9f9e7c64f3d9c1a8d2f6e3b7a91";
 const BLOCKED_PAGE_PATH = "blocked.html";
@@ -337,6 +341,11 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
 
       if (message?.type === "lock:getExtensionConfig") {
         sendResponse(await getExtensionConfig());
+        return;
+      }
+
+      if (message?.type === "lock:getRemoteSiteStyles") {
+        sendResponse(await getRemoteSiteStyles());
         return;
       }
 
@@ -2707,6 +2716,105 @@ async function getExtensionConfig() {
 
   await saveExtensionConfigCache(result.config);
   return result;
+}
+
+async function getRemoteSiteStyles() {
+  const data = await chrome.storage.local.get(REMOTE_SITE_STYLES_CACHE_KEY).catch(() => ({}));
+  const cachedEntry = data[REMOTE_SITE_STYLES_CACHE_KEY] || null;
+  const cachedStyles = cachedEntry?.schemaVersion === REMOTE_SITE_STYLES_CACHE_SCHEMA_VERSION
+    ? normalizeRemoteSiteStyles(cachedEntry.styles)
+    : null;
+  const cacheAge = Date.now() - Number(cachedEntry?.cachedAt || 0);
+
+  if (cachedStyles && cacheAge >= 0 && cacheAge < REMOTE_SITE_STYLES_CACHE_TTL_MS) {
+    return { ok: true, source: "cache", styles: cachedStyles };
+  }
+
+  const configuredAuth = await getAuthConfig();
+  let result = await requestRemoteSiteStyles(configuredAuth);
+
+  if (!result.ok && isContentSelectorExtension() && !isDefaultAuthConfig(configuredAuth)) {
+    const defaultAuth = getDefaultAuthConfig();
+    const fallbackResult = await requestRemoteSiteStyles(defaultAuth);
+
+    if (fallbackResult.ok) {
+      await chrome.storage.local.set({ [AUTH_CONFIG_KEY]: defaultAuth });
+      result = fallbackResult;
+    } else {
+      result = fallbackResult;
+    }
+  }
+
+  if (!result.ok) {
+    if (cachedStyles) {
+      return { ok: true, source: "cache", error: result.error, styles: cachedStyles };
+    }
+    return result;
+  }
+
+  await chrome.storage.local.set({
+    [REMOTE_SITE_STYLES_CACHE_KEY]: {
+      schemaVersion: REMOTE_SITE_STYLES_CACHE_SCHEMA_VERSION,
+      cachedAt: Date.now(),
+      styles: result.styles
+    }
+  });
+
+  return result;
+}
+
+async function requestRemoteSiteStyles(config) {
+  if (!config?.webhookUrl) {
+    return { ok: false, error: "Configure o webhook antes de carregar os ajustes visuais remotos." };
+  }
+
+  try {
+    const endpointUrl = buildSiblingApiUrl(config.webhookUrl, "extension-site-styles");
+    const response = await postJson(endpointUrl, {
+      extensionId: chrome.runtime.id
+    }, config.webhookToken);
+
+    if (!response.ok || !Array.isArray(response.styles)) {
+      return {
+        ok: false,
+        error: mapServerError(response.error) || "Não foi possível carregar os ajustes visuais remotos."
+      };
+    }
+
+    return {
+      ok: true,
+      source: "remote",
+      styles: normalizeRemoteSiteStyles(response.styles)
+    };
+  } catch (error) {
+    return {
+      ok: false,
+      error: error instanceof Error ? error.message : "Não foi possível carregar os ajustes visuais remotos."
+    };
+  }
+}
+
+function normalizeRemoteSiteStyles(value) {
+  if (!Array.isArray(value)) {
+    return [];
+  }
+
+  return value.reduce((result, item) => {
+    const host = String(item?.host || "").trim().toLowerCase();
+    const css = String(item?.css || "");
+
+    if (!REMOTE_SITE_STYLE_ALLOWED_HOSTS.has(host) || css.length > 24000) {
+      return result;
+    }
+
+    result.push({
+      host,
+      revision: String(item?.revision || ""),
+      enabled: item?.enabled === true,
+      css
+    });
+    return result;
+  }, []);
 }
 
 async function requestRemoteExtensionConfig(config) {
