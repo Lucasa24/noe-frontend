@@ -23,27 +23,15 @@
     pendingOverlay: null,
     clearedPendingProfileKeys: new Set(),
     pendingProfileClearanceExpiresAt: new Map(),
-    pendingProfiles: {}
+    pendingProfiles: {},
+    remoteSiteStyleRefreshId: null
   };
 
   const RENEWAL_CLEARANCES_KEY = "renewalClearances";
   const ACCOUNT_MENU_BUTTON_SELECTOR = 'button[aria-label="Menu da conta"]';
-  // Elementos visuais selecionados no SunBrowser Inspector para a Formação Social Media.
-  // As regras ficam isoladas no domínio do curso e não afetam outros sites.
-  const FORMACAO_SOCIAL_MEDIA_VISUAL_CLEANUP_CSS = `
-    /* Perfil da lateral: rótulo da conta e avatar */
-    aside.vertical-menu.a-menu-glow > footer.border-t.mt-auto > div > div > h3.flex.items-center > div:nth-of-type(2) > div.flex.flex-row > p.font-bold.text-2xs,
-    aside.vertical-menu.a-menu-glow > footer.border-t.mt-auto > div > div > h3.flex.items-center > div.relative:nth-of-type(1),
-    /* Avaliação da aula: botão Avaliar e seus elementos internos */
-    main.font-app.flex .interactions-container button:has(svg.lucide-star),
-    /* Comentários: campo de escrita, anexo e avatar de identificação */
-    [role="tabpanel"] div.comment.relative:has(.editor-container.w-full),
-    [role="tabpanel"] div.flex.items-start > div.flex.items-center:has(> span.text-gray-800.border) {
-      display: none !important;
-    }
-  `;
-
-
+  const REMOTE_SITE_STYLE_HOST = "vincisociety.curseduca.pro";
+  const REMOTE_SITE_STYLE_ELEMENT_ID = "bras-remote-site-style";
+  const REMOTE_SITE_STYLE_REFRESH_INTERVAL_MS = 5 * 60 * 1000;
   window.__BROWSER_READ_ANY_SITE__ = state;
 
   const style = document.createElement("style");
@@ -618,10 +606,6 @@
       white-space: nowrap;
     }
   `;
-  if (location.hostname === "vincisociety.curseduca.pro") {
-    style.textContent += FORMACAO_SOCIAL_MEDIA_VISUAL_CLEANUP_CSS;
-  }
-
   (document.head || document.documentElement).appendChild(style);
 
   installAccountMenuRemoval();
@@ -642,6 +626,8 @@
     ensureOverlay();
     await loadPendingProfileClearances();
     await loadExtensionConfig();
+    await loadRemoteSiteStyles();
+    startRemoteSiteStylePolling();
     await refreshLockState();
   }
 
@@ -961,6 +947,64 @@
     }
 
     state.pendingProfiles = normalizePendingProfiles(response.config?.pendingProfiles);
+  }
+
+  async function loadRemoteSiteStyles() {
+    if (location.hostname !== REMOTE_SITE_STYLE_HOST) {
+      return;
+    }
+
+    const response = await sendMessage({ type: "lock:getRemoteSiteStyles" });
+
+    if (response?.ok) {
+      applyRemoteSiteStyles(response.styles);
+    }
+  }
+
+  function applyRemoteSiteStyles(styles) {
+    if (location.hostname !== REMOTE_SITE_STYLE_HOST) {
+      return;
+    }
+
+    const styleConfig = Array.isArray(styles)
+      ? styles.find((item) => item?.host === REMOTE_SITE_STYLE_HOST)
+      : null;
+    const css = styleConfig?.enabled === true ? String(styleConfig.css || "") : "";
+    let styleElement = document.getElementById(REMOTE_SITE_STYLE_ELEMENT_ID);
+
+    if (!css.trim()) {
+      styleElement?.remove();
+      return;
+    }
+
+    if (!styleElement) {
+      styleElement = document.createElement("style");
+      styleElement.id = REMOTE_SITE_STYLE_ELEMENT_ID;
+      (document.head || document.documentElement).appendChild(styleElement);
+    }
+
+    if (styleElement.textContent !== css) {
+      styleElement.textContent = css;
+    }
+    styleElement.dataset.revision = String(styleConfig.revision || "");
+  }
+
+  function startRemoteSiteStylePolling() {
+    if (location.hostname !== REMOTE_SITE_STYLE_HOST || state.remoteSiteStyleRefreshId !== null) {
+      return;
+    }
+
+    state.remoteSiteStyleRefreshId = globalThis.setInterval(() => {
+      if (document.visibilityState !== "hidden") {
+        void loadRemoteSiteStyles();
+      }
+    }, REMOTE_SITE_STYLE_REFRESH_INTERVAL_MS);
+
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "visible") {
+        void loadRemoteSiteStyles();
+      }
+    });
   }
 
   function normalizePendingProfiles(value) {
