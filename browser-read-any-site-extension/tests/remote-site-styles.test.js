@@ -59,7 +59,7 @@ test('remote stylesheet covers the five selected Formação Social Media interfa
   for (const selector of selectors) {
     assert.ok(css.includes(selector), 'missing selected target selector: ' + selector);
   }
-  assert.equal((css.match(/display:\\s*none\\s*!important/g) || []).length, 1);
+  assert.equal((css.match(/display:\s*none\s*!important/g) || []).length, 1);
 });
 
 test('remote stylesheet endpoint authenticates requests and returns only the matching extension rules', () => {
@@ -110,19 +110,19 @@ test('remote stylesheet endpoint authenticates requests and returns only the mat
 });
 
 test('service worker caches remote styles, limits allowed hosts, and exposes the refresh message', () => {
-  assert.match(serviceWorker, /REMOTE_SITE_STYLES_CACHE_TTL_MS = 5 \\* 60 \\* 1000/);
-  assert.match(serviceWorker, /REMOTE_SITE_STYLE_ALLOWED_HOSTS = new Set\\(\\["vincisociety\\.curseduca\\.pro"\\]\\)/);
-  assert.match(serviceWorker, /buildSiblingApiUrl\\(config\\.webhookUrl, "extension-site-styles"\\)/);
-  assert.match(serviceWorker, /message\\?\\.type === "lock:getRemoteSiteStyles"/);
-  assert.match(serviceWorker, /function normalizeRemoteSiteStyles\\(value\\)/);
+  assert.match(serviceWorker, /REMOTE_SITE_STYLES_CACHE_TTL_MS = 5 \* 60 \* 1000/);
+  assert.match(serviceWorker, /REMOTE_SITE_STYLE_ALLOWED_HOSTS = new Set\(\["vincisociety\.curseduca\.pro"\]\)/);
+  assert.match(serviceWorker, /buildSiblingApiUrl\(config\.webhookUrl, "extension-site-styles"\)/);
+  assert.match(serviceWorker, /message\?\.type === "lock:getRemoteSiteStyles"/);
+  assert.match(serviceWorker, /function normalizeRemoteSiteStyles\(value\)/);
 });
 
 test('content script applies and periodically refreshes server-managed CSS without local selectors', () => {
   assert.match(contentScript, /lock:getRemoteSiteStyles/);
-  assert.match(contentScript, /function applyRemoteSiteStyles\\(styles\\)/);
-  assert.match(contentScript, /function startRemoteSiteStylePolling\\(\\)/);
+  assert.match(contentScript, /function applyRemoteSiteStyles\(styles\)/);
+  assert.match(contentScript, /function startRemoteSiteStylePolling\(\)/);
   assert.match(contentScript, /REMOTE_SITE_STYLE_REFRESH_INTERVAL_MS/);
-  assert.match(contentScript, /document\\.visibilityState === "visible"/);
+  assert.match(contentScript, /document\.visibilityState === "visible"/);
   assert.doesNotMatch(contentScript, /FORMACAO_SOCIAL_MEDIA_VISUAL_CLEANUP_CSS/);
   assert.equal(manifest.version, '1.3.90');
 });
