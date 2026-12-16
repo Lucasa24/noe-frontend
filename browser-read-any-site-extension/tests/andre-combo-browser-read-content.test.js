@@ -44,10 +44,10 @@ test('André appears in every content of the Combo Browser Read selector', () =>
     ['combo-vitalicio-leandro-ladeira', CENTRAL],
     ['ai-coding', CENTRAL],
     ['edu-led-growth', CENTRAL],
-    ['comunidade-autonext-vibestack', CENTRAL],
     ['asimov', ASIMOV],
     ['subido-de-trafego', SUBIDO],
-    ['rhawk-pro', RHAWK]
+    ['rhawk-pro', RHAWK],
+    ['comunidade-autonext-vibestack', CENTRAL]
   ];
 
   assert.deepEqual(contents.map(item => item.key), expected.map(([key]) => key));
