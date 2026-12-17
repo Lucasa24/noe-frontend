@@ -1,3 +1,4 @@
+const rhawkSafety = require("../lib/rhawk-safety");
 const { listRecipientsForExtension } = require("../lib/access-service");
 const { getRecipientActivity } = require("../lib/recipient-activity");
 
@@ -29,6 +30,10 @@ module.exports = async (req, res) => {
         error: "missing_required_fields"
       });
       return;
+    }
+
+    if (rhawkSafety.isDirect(extensionId)) {
+      return res.status(403).json({ ok: false, error: "rhawk_email_paused", recipients: [] });
     }
 
     const recipients = listRecipientsForExtension(extensionId);

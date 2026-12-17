@@ -1,3 +1,4 @@
+const rhawkSafety = require("../lib/rhawk-safety");
 const core = require("./_extension-config-core");
 const { getLatestPayment, getLatestPaymentByBillingKey } = require("../lib/billing-state");
 const { listRecipientsForExtension, resolveRecipientEmail } = require("../lib/access-service");
@@ -158,10 +159,19 @@ async function extensionConfigHandler(req, res) {
       return;
     }
 
+    if (body.rhawkCheck === true) {
+      if (!rhawkSafety.canCheck(extensionId) || !process.env.WEBHOOK_TOKEN) {
+        return res.status(403).json({ ok: false, error: "unavailable" });
+      }
+      res.setHeader("Cache-Control", "no-store");
+      const status = await rhawkSafety.notice(extensionId, body.activeBrowserRead === true);
+      return res.status(200).json({ ok: true, status });
+    }
+
     res.status(200).json({
       ok: true,
       extensionId,
-      config: await buildPublicExtensionConfig(extensionId)
+      config: await rhawkSafety.protectConfig(extensionId, await buildPublicExtensionConfig(extensionId))
     });
   } catch (error) {
     res.status(Number(error?.statusCode || 500)).json({

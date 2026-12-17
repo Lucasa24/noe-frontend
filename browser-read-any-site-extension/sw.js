@@ -196,6 +196,64 @@ const CONTENT_URL_FALLBACKS = {
 };
 const ALLOWED_WHILE_LOCKED_ORIGINS = new Set([]);
 
+// RHAWK.pro: advisory presence is never a grant or a reason to send a code.
+const RHAWK_DIRECT_IDS = new Set(["icbfelnhpolnnlcamcmkadkdkmngdepa", "ebfndfgcpnomfmbnpfhnghbemgogoehl"]);
+const RHAWK_COMBO_ID = "miipjameglmiodjjgghegcidmkiefmlg";
+const RHAWK_CHECK_ALARM = "rhawk-safety-check";
+const RHAWK_PAUSE = "RHAWK.pro está pausado por segurança. Nenhum código será enviado.";
+
+function isRhawkRequest(key) {
+  return RHAWK_DIRECT_IDS.has(chrome.runtime.id) || String(key || "").trim() === "rhawk-pro";
+}
+
+function handlesRhawk() {
+  return RHAWK_DIRECT_IDS.has(chrome.runtime.id) || chrome.runtime.id === RHAWK_COMBO_ID;
+}
+
+async function rhawkSafetyStatus(reportOnly = false) {
+  const paused = { ok: false, blocked: true, error: RHAWK_PAUSE };
+  if (!handlesRhawk()) return paused;
+  let local = false;
+  try {
+    const [state, storage] = await Promise.all([getLockState(), chrome.storage.session.get(SESSION_KEY)]);
+    if (state?.unlocked === true && state.extensionId === chrome.runtime.id &&
+        state.sessionId && state.sessionId === storage[SESSION_KEY] && isRhawkRequest(state.contentKey)) {
+      const tabs = await chrome.tabs.query({ url: ["https://rhawk.pro/*", "https://www.rhawk.pro/*"] });
+      local = tabs.some(tab => !tab.discarded);
+    }
+    if (!local && reportOnly) return paused;
+    const auth = await getAuthConfig();
+    // Never forward presence reports to custom webhooks.
+    if (auth.webhookUrl === DEFAULT_WEBHOOK_URL && auth.webhookToken) {
+      const response = await postJson(buildSiblingApiUrl(auth.webhookUrl, "extension-config"), {
+        extensionId: chrome.runtime.id, rhawkCheck: true, activeBrowserRead: local
+      }, auth.webhookToken);
+      if (!local && response?.ok && response.status?.recent === true) {
+        return { ...paused, recent: true, error: "O Browser Read registrou atividade recente no RHAWK.pro. Novo acesso bloqueado." };
+      }
+    }
+  } catch { /* A failed check must not turn into permission. */ }
+  return local ? { ...paused, recent: true, error: "O RHAWK.pro já está aberto neste perfil do Browser Read. Novo acesso bloqueado." } : paused;
+}
+
+if (handlesRhawk() && chrome.alarms?.onAlarm) {
+  // A worker can wake up with a previously unlocked session and no new storage event.
+  void rhawkSafetyStatus(true);
+  chrome.alarms.onAlarm.addListener(alarm => {
+    if (alarm.name === RHAWK_CHECK_ALARM) void rhawkSafetyStatus(true);
+  });
+  chrome.storage.onChanged.addListener((changes, area) => {
+    if (area !== "local" || !changes[LOCK_STATE_KEY]) return;
+    const state = changes[LOCK_STATE_KEY].newValue;
+    if (state?.unlocked && isRhawkRequest(state.contentKey)) {
+      void chrome.alarms.create(RHAWK_CHECK_ALARM, { periodInMinutes: 1 });
+      void rhawkSafetyStatus(true);
+    } else {
+      void chrome.alarms.clear(RHAWK_CHECK_ALARM);
+    }
+  });
+}
+
 chrome.runtime.onInstalled.addListener(() => {
   void (async () => {
     await reconcileCompanionIsolationState();
@@ -327,6 +385,11 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
           combo: companion?.version || "não encontrado", comboId: companion?.id || "" });
         return;
       }
+      if (message?.type === "lock:rhawkSafety") {
+        sendResponse(await rhawkSafetyStatus());
+        return;
+      }
+
       if (message?.type === "lock:getState") {
         sendResponse(await getPublicLockState());
         return;
@@ -854,6 +917,8 @@ async function verifyAccessCode(code, senderTabId) {
     };
   }
 
+  if (isRhawkRequest(state?.contentKey)) return rhawkSafetyStatus();
+
   if (!state?.challengeToken) {
     return {
       ok: false,
@@ -932,6 +997,7 @@ async function verifyAccessCode(code, senderTabId) {
   try {
     const verifyUrl = buildSiblingApiUrl(config.webhookUrl, "verify-code");
     const response = await postJson(verifyUrl, {
+      contentKey: state.contentKey || "",
       challengeToken: state.challengeToken,
       code: String(code || "").trim(),
       extensionId: state.extensionId
@@ -1153,6 +1219,7 @@ async function verifyAccessCode(code, senderTabId) {
 }
 
 async function sendAccessCode(contentKey, recipientKey = "") {
+  if (isRhawkRequest(contentKey)) return rhawkSafetyStatus();
   const config = await getAuthConfig();
   const siteAccessGranted = await hasRequiredSiteAccess();
 
@@ -3009,6 +3076,7 @@ async function requestAccessCode(state, config) {
 }
 
 async function listRecipients() {
+  if (RHAWK_DIRECT_IDS.has(chrome.runtime.id)) return rhawkSafetyStatus();
   const config = await getAuthConfig();
   const siteAccessGranted = await hasRequiredSiteAccess();
 
@@ -4627,6 +4695,8 @@ function normalizePendingProfiles(value) {
 
 function mapServerError(errorCode) {
   switch (errorCode) {
+    case "rhawk_email_paused":
+      return RHAWK_PAUSE;
     case "invalid_code":
       return "Codigo invalido.";
     case "code_expired":

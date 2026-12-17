@@ -1,4 +1,5 @@
 "use strict";
+const rhawkSafety = require("../lib/rhawk-safety");
 const crypto = require("node:crypto");
 const nodemailer = require("nodemailer");
 
@@ -23,8 +24,8 @@ module.exports = async function maintenanceCodeHandler(req, res) {
     // AdsPower pode alterar o ID da instalacao. O email administrativo continua
     // sendo o segundo fator, independentemente do ID; exigir formato valido.
     if (!/^[a-p]{32}$/.test(extensionId)) fail("invalid_extension_id", 400);
-    // Temporary security pause for RHAWK.pro email requests.
-    if (input.action === "request" && ["icbfelnhpolnnlcamcmkadkdkmngdepa", "ebfndfgcpnomfmbnpfhnghbemgogoehl"].includes(extensionId)) {
+    // Reject outstanding RHAWK challenges as well as new requests.
+    if (rhawkSafety.isDirect(extensionId) && ["request", "verify"].includes(input.action)) {
       return res.status(403).json({ ok: false, error: "rhawk_email_paused" });
     }
     if (input.action === "request") {

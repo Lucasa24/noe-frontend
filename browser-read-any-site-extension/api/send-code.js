@@ -1,3 +1,4 @@
+const rhawkSafety = require("../lib/rhawk-safety");
 const nodemailer = require("nodemailer");
 const {
   buildAdminAlertEmailMessage,
@@ -29,7 +30,6 @@ module.exports = async (req, res) => {
 
   try {
     assertAuthorized(req);
-    assertSmtpConfig();
 
     const body = normalizeBody(req.body);
     const extensionId = String(body.extensionId || "").trim();
@@ -40,10 +40,10 @@ module.exports = async (req, res) => {
       ? getContentSelectorConfigId(extensionId, contentKey)
       : extensionId;
     // Temporary security pause for RHAWK.pro email requests.
-    if (contentKey === "rhawk-pro" ||
-        ["icbfelnhpolnnlcamcmkadkdkmngdepa", "ebfndfgcpnomfmbnpfhnghbemgogoehl"].some(id => id === extensionId || id === recipientConfigExtensionId)) {
+    if (rhawkSafety.isProtected(extensionId, contentKey) || rhawkSafety.isDirect(recipientConfigExtensionId)) {
       return res.status(403).json({ ok: false, error: "rhawk_email_paused" });
     }
+    assertSmtpConfig();
     const recipientKey = contentSelectorEnabled
       ? resolveContentRecipientKey({ extensionId, contentKey, recipientKey: body.recipientKey })
       : String(body.recipientKey || "").trim();

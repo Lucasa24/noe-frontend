@@ -77,6 +77,29 @@
   const COMBO_VITALICIO_CONTENT_KEY = "combo-vitalicio-leandro-ladeira";
   const EDU_LED_CONTENT_KEY = "edu-led-growth";
 
+  const RHAWK_KEY = "rhawk-pro";
+  const RHAWK_NOTICE = "O acesso ao RHAWK.pro está pausado por segurança. Nenhum código será enviado.";
+  let safetyRevision = 0;
+
+  async function showRhawkNotice() {
+    const revision = ++safetyRevision;
+    const picker = elements.recipientPicker;
+    if (!picker) return;
+    picker.innerHTML = `
+      <button id="content-back" class="content-back-button" type="button">← Voltar aos conteúdos</button>
+      <p role="status" aria-live="polite" id="rhawk-notice">Conferindo o acesso ao RHAWK.pro…</p>
+    `;
+    attachContentPickerListeners(picker);
+    picker.style.display = "block";
+    if (elements.input) elements.input.disabled = true;
+    if (elements.submitButton) elements.submitButton.disabled = true;
+    updateStatus("O envio de códigos para o RHAWK.pro está suspenso.");
+    const notice = picker.querySelector("#rhawk-notice");
+    const result = await sendMessage({ type: "lock:rhawkSafety" });
+    if (revision !== safetyRevision || selectedContentKey !== RHAWK_KEY || !notice?.isConnected) return;
+    notice.textContent = result?.blocked && result?.recent ? result.error : RHAWK_NOTICE;
+  }
+
   init().catch((error) => {
     updateStatus(`Falha ao iniciar o bloqueio: ${error.message}`);
   });
@@ -185,6 +208,11 @@
       return;
     }
 
+    if (accessContents.length === 1 && accessContents[0].key === RHAWK_KEY) {
+      updateStatus(RHAWK_NOTICE);
+      return;
+    }
+
     if (lockState.sendStatus === "failed") {
       updateStatus(`Falha ao enviar o codigo: ${lockState.lastError || "erro desconhecido"}`);
       return;
@@ -214,6 +242,10 @@
   }
 
   async function handleSubmitCode() {
+    if (selectedContentKey === RHAWK_KEY) {
+      updateStatus(RHAWK_NOTICE);
+      return;
+    }
     if (elements.submitButton?.disabled) {
       return;
     }
@@ -314,7 +346,9 @@
     }
 
     pendingProfiles = normalizePendingProfiles(response.config?.pendingProfiles);
-    accessContents = normalizeAccessContents(response.config?.accessContents);
+    accessContents = normalizeAccessContents(response.config?.accessContents).map(item =>
+      item.key === RHAWK_KEY ? { ...item, available: false, recipients: [] } : item
+    );
     contentConfigError = accessContents.length > 0
       ? ""
       : response?.error || "A configuração recebida não possui conteúdos.";
@@ -1177,6 +1211,10 @@
   }
 
   async function requestCode(contentKey, recipientKey) {
+    if (contentKey === RHAWK_KEY) {
+      selectedContentKey = RHAWK_KEY;
+      return showRhawkNotice();
+    }
     const content = accessContents.find((item) => item.key === contentKey);
     const recipient = content?.recipients.find((item) => item.key === recipientKey);
 
@@ -1247,6 +1285,11 @@
 
     const selectedContent = accessContents.find((item) => item.key === selectedContentKey);
 
+    if (selectedContent?.key === RHAWK_KEY) {
+      void showRhawkNotice();
+      return;
+    }
+
     if (selectedContent) {
       renderRecipientPicker(picker, selectedContent);
       return;
@@ -1293,7 +1336,8 @@
 
     list.innerHTML = visibleContents.map((item) => {
       const key = String(item.key || "");
-      const label = String(item.label || key);
+      const label = key === RHAWK_KEY ? "RHAWK.pro" : String(item.label || key);
+      const recent = key === RHAWK_KEY && item.label.includes("atividade recente");
 
       return `
         <li class="recipient-item">
@@ -1305,7 +1349,7 @@
           >
             <span class="recipient-copy">
               <span class="recipient-name">${escapeHtml(label)}</span>
-              <span class="recipient-activity">Clique para escolher um destinatário</span>
+              <span class="recipient-activity">${key === RHAWK_KEY ? (recent ? "Atividade recente · Ver aviso" : "Acesso bloqueado · Ver aviso") : "Clique para escolher um destinatário"}</span>
             </span>
           </button>
         </li>
@@ -1418,6 +1462,7 @@
       const backButton = target.closest("#content-back");
 
       if (backButton instanceof HTMLButtonElement && picker.contains(backButton)) {
+        if (selectedContentKey === RHAWK_KEY) setUnlockedMode(false);
         selectedContentKey = "";
         recipientQuery = "";
         renderContentPicker();
@@ -1467,6 +1512,7 @@
       configureReloadButtons();
 
       const content = accessContents.find((item) => item.key === selectedContentKey);
+      if (selectedContentKey === RHAWK_KEY) return;
       updateStatus(`Escolha o destinatário para ${content?.label || "este conteúdo"}.`);
     });
 

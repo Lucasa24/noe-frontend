@@ -1,4 +1,5 @@
 "use strict";
+const rhawkSafety = require("../lib/rhawk-safety");
 const crypto = require("node:crypto");
 const nodemailer = require("nodemailer");
 
@@ -22,8 +23,8 @@ module.exports = async function maintenanceCodeHandler(req, res) {
     const input = typeof req.body === "string" ? JSON.parse(req.body || "{}") : (req.body || {});
     const extensionId = String(input.extensionId || "").trim();
     if (!ALLOWED_IDS.has(extensionId)) fail("extension_not_allowed", 403);
-    // Temporary security pause for RHAWK.pro email requests.
-    if (input.action === "request" && ["icbfelnhpolnnlcamcmkadkdkmngdepa", "ebfndfgcpnomfmbnpfhnghbemgogoehl"].includes(extensionId)) {
+    // Reject outstanding RHAWK challenges as well as new requests.
+    if (rhawkSafety.isDirect(extensionId) && ["request", "verify"].includes(input.action)) {
       return res.status(403).json({ ok: false, error: "rhawk_email_paused" });
     }
     if (input.action === "request") {

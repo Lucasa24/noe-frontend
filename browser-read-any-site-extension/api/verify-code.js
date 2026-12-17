@@ -1,3 +1,4 @@
+const rhawkSafety = require("../lib/rhawk-safety");
 const { verifyAccessChallenge } = require("../lib/access-service");
 
 module.exports = async (req, res) => {
@@ -20,6 +21,9 @@ module.exports = async (req, res) => {
     assertAuthorized(req);
 
     const body = normalizeBody(req.body);
+    if (rhawkSafety.isProtected(body.extensionId, body.contentKey)) {
+      return res.status(403).json({ ok: false, error: "rhawk_email_paused" });
+    }
     const result = verifyAccessChallenge({
       challengeToken: body.challengeToken,
       code: body.code,
