@@ -56,6 +56,7 @@
 
   const RENEWAL_CLEARANCES_KEY = "renewalClearances";
   const EXTENSION_CONFIG_CACHE_KEY = "extensionConfigCache";
+  const STARTUP_REMOTE_REFRESH_KEY = "startupRemoteDataRefresh";
   const MESSAGE_RESPONSE_TIMEOUT_MS = 30000;
   const ACADEMY_PASS_BROWSER_READ_ID = "njnehniaiehecdplafcbkdhhmjjcojfe";
   const ACADEMY_PASS_CLEAN_EXTENSION_ID = "papoapfhfciiaaadmmondbdkfhgilbki";
@@ -81,11 +82,17 @@
   });
 
   chrome.storage.onChanged.addListener((changes, areaName) => {
-    if (areaName !== "local" || !changes.lockState) {
+    if (areaName !== "local") {
       return;
     }
 
-    void refreshLockState();
+    if (changes.lockState) {
+      void refreshLockState();
+    }
+
+    if (changes[STARTUP_REMOTE_REFRESH_KEY]) {
+      void refreshAfterStartupRemoteData();
+    }
   });
 
   elements.submitButton?.addEventListener("click", () => {
@@ -288,6 +295,15 @@
     const response = await sendMessage({ type: "lock:getExtensionConfig" });
 
     return applyExtensionConfig(response);
+  }
+
+  async function refreshAfterStartupRemoteData() {
+    await loadExtensionConfig();
+    contentPickerReady = false;
+    await refreshLockState();
+    await refreshCoursesDvdControls();
+    await refreshAutonextControls();
+    configureReloadButtons();
   }
 
   function applyExtensionConfig(response) {
