@@ -140,3 +140,11 @@ test('content script applies and periodically refreshes server-managed CSS witho
   assert.doesNotMatch(contentScript, /FORMACAO_SOCIAL_MEDIA_VISUAL_CLEANUP_CSS/);
   assert.equal(manifest.version, '1.3.91');
 });
+
+test('dedicated course startup and visible tab refresh request fresh remote styles', () => {
+  assert.match(serviceWorker, /chrome\.runtime\.id === BROWSER_READ_ANY_SITE_RUNTIME_ID && message\.forceRefresh === true/);
+  assert.match(contentScript, /REMOTE_SITE_STYLE_REFRESH_INTERVAL_MS = 30 \* 1000/);
+  assert.match(contentScript, /loadRemoteSiteStyles\(\{ forceRefresh: true \}\)/);
+  assert.match(contentScript, /window\.addEventListener\("pageshow"/);
+  assert.match(serviceWorker, /remoteStyleRequestInFlight/);
+});
