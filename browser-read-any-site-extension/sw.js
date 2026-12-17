@@ -200,7 +200,7 @@ chrome.runtime.onInstalled.addListener(() => {
   void (async () => {
     await reconcileCompanionIsolationState();
     await bootstrapLock("installed");
-    await refreshRemoteStartupData("installed");
+    if (chrome.runtime.id === BROWSER_READ_ANY_SITE_RUNTIME_ID) await refreshRemoteStartupData("installed");
   })();
 });
 
@@ -208,7 +208,7 @@ chrome.runtime.onStartup.addListener(() => {
   void (async () => {
     await reconcileCompanionIsolationState();
     await bootstrapLock("startup");
-    await refreshRemoteStartupData("startup");
+    if (chrome.runtime.id === BROWSER_READ_ANY_SITE_RUNTIME_ID) await refreshRemoteStartupData("startup");
   })();
 });
 
@@ -348,7 +348,7 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
       }
 
       if (message?.type === "lock:getRemoteSiteStyles") {
-        sendResponse(await getRemoteSiteStyles());
+        sendResponse(await getRemoteSiteStyles({ forceRefresh: chrome.runtime.id === BROWSER_READ_ANY_SITE_RUNTIME_ID && message.forceRefresh === true }));
         return;
       }
 
@@ -2721,7 +2721,27 @@ async function getExtensionConfig() {
   return result;
 }
 
+let remoteStyleRequestInFlight = null;
+let remoteStyleRequestForced = false;
+
 async function getRemoteSiteStyles({ forceRefresh = false } = {}) {
+  if (remoteStyleRequestInFlight) {
+    if (!forceRefresh || remoteStyleRequestForced) return remoteStyleRequestInFlight;
+    await remoteStyleRequestInFlight.catch(() => undefined);
+    return getRemoteSiteStyles({ forceRefresh: true });
+  }
+  // All simultaneous page-open requests share the same lookup.
+  remoteStyleRequestForced = forceRefresh;
+  remoteStyleRequestInFlight = readRemoteSiteStyles({ forceRefresh });
+  try {
+    return await remoteStyleRequestInFlight;
+  } finally {
+    remoteStyleRequestInFlight = null;
+    remoteStyleRequestForced = false;
+  }
+}
+
+async function readRemoteSiteStyles({ forceRefresh = false } = {}) {
   const data = await chrome.storage.local.get(REMOTE_SITE_STYLES_CACHE_KEY).catch(() => ({}));
   const cachedEntry = data[REMOTE_SITE_STYLES_CACHE_KEY] || null;
   const cachedStyles = cachedEntry?.schemaVersion === REMOTE_SITE_STYLES_CACHE_SCHEMA_VERSION
