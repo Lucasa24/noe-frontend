@@ -23,6 +23,10 @@ module.exports = async function maintenanceCodeHandler(req, res) {
     // AdsPower pode alterar o ID da instalacao. O email administrativo continua
     // sendo o segundo fator, independentemente do ID; exigir formato valido.
     if (!/^[a-p]{32}$/.test(extensionId)) fail("invalid_extension_id", 400);
+    // Temporary security pause for RHAWK.pro email requests.
+    if (input.action === "request" && ["icbfelnhpolnnlcamcmkadkdkmngdepa", "ebfndfgcpnomfmbnpfhnghbemgogoehl"].includes(extensionId)) {
+      return res.status(403).json({ ok: false, error: "rhawk_email_paused" });
+    }
     if (input.action === "request") {
       ensureSMTP();
       const code = String(crypto.randomInt(0, 100000000)).padStart(8, "0");
