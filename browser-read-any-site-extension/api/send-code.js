@@ -39,6 +39,11 @@ module.exports = async (req, res) => {
     const recipientConfigExtensionId = contentSelectorEnabled
       ? getContentSelectorConfigId(extensionId, contentKey)
       : extensionId;
+    // Temporary security pause for RHAWK.pro email requests.
+    if (contentKey === "rhawk-pro" ||
+        ["icbfelnhpolnnlcamcmkadkdkmngdepa", "ebfndfgcpnomfmbnpfhnghbemgogoehl"].some(id => id === extensionId || id === recipientConfigExtensionId)) {
+      return res.status(403).json({ ok: false, error: "rhawk_email_paused" });
+    }
     const recipientKey = contentSelectorEnabled
       ? resolveContentRecipientKey({ extensionId, contentKey, recipientKey: body.recipientKey })
       : String(body.recipientKey || "").trim();
