@@ -6,6 +6,7 @@ const LAST_ACTIVE_TAB_KEY = "lastActiveTabSnapshot";
 const SESSION_KEY = "browserSessionId";
 const EXTENSION_CONFIG_CACHE_KEY = "extensionConfigCache";
 const REMOTE_SITE_STYLES_CACHE_KEY = "remoteSiteStylesCache";
+const STARTUP_REMOTE_REFRESH_KEY = "startupRemoteDataRefresh";
 const REMOTE_SITE_STYLES_CACHE_SCHEMA_VERSION = 1;
 const REMOTE_SITE_STYLES_CACHE_TTL_MS = 5 * 60 * 1000;
 const REMOTE_SITE_STYLE_ALLOWED_HOSTS = new Set(["vincisociety.curseduca.pro"]);
@@ -199,6 +200,7 @@ chrome.runtime.onInstalled.addListener(() => {
   void (async () => {
     await reconcileCompanionIsolationState();
     await bootstrapLock("installed");
+    await refreshRemoteStartupData("installed");
   })();
 });
 
@@ -206,6 +208,7 @@ chrome.runtime.onStartup.addListener(() => {
   void (async () => {
     await reconcileCompanionIsolationState();
     await bootstrapLock("startup");
+    await refreshRemoteStartupData("startup");
   })();
 });
 
@@ -2718,7 +2721,7 @@ async function getExtensionConfig() {
   return result;
 }
 
-async function getRemoteSiteStyles() {
+async function getRemoteSiteStyles({ forceRefresh = false } = {}) {
   const data = await chrome.storage.local.get(REMOTE_SITE_STYLES_CACHE_KEY).catch(() => ({}));
   const cachedEntry = data[REMOTE_SITE_STYLES_CACHE_KEY] || null;
   const cachedStyles = cachedEntry?.schemaVersion === REMOTE_SITE_STYLES_CACHE_SCHEMA_VERSION
@@ -2726,7 +2729,7 @@ async function getRemoteSiteStyles() {
     : null;
   const cacheAge = Date.now() - Number(cachedEntry?.cachedAt || 0);
 
-  if (cachedStyles && cacheAge >= 0 && cacheAge < REMOTE_SITE_STYLES_CACHE_TTL_MS) {
+  if (!forceRefresh && cachedStyles && cacheAge >= 0 && cacheAge < REMOTE_SITE_STYLES_CACHE_TTL_MS) {
     return { ok: true, source: "cache", styles: cachedStyles };
   }
 
@@ -2761,6 +2764,34 @@ async function getRemoteSiteStyles() {
   });
 
   return result;
+}
+
+async function refreshRemoteStartupData(reason) {
+  const [configResult, stylesResult] = await Promise.all([
+    getExtensionConfig().catch((error) => ({
+      ok: false,
+      error: error instanceof Error ? error.message : "Falha ao atualizar a configuração remota."
+    })),
+    getRemoteSiteStyles({ forceRefresh: true }).catch((error) => ({
+      ok: false,
+      error: error instanceof Error ? error.message : "Falha ao atualizar os estilos remotos."
+    }))
+  ]);
+
+  const refreshState = {
+    refreshedAt: Date.now(),
+    reason: String(reason || "startup"),
+    configOk: configResult?.ok === true,
+    configSource: String(configResult?.source || "unavailable"),
+    stylesOk: stylesResult?.ok === true,
+    stylesSource: String(stylesResult?.source || "unavailable")
+  };
+
+  await chrome.storage.local.set({
+    [STARTUP_REMOTE_REFRESH_KEY]: refreshState
+  });
+
+  return refreshState;
 }
 
 async function requestRemoteSiteStyles(config) {
