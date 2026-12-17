@@ -31,6 +31,7 @@
   const ACCOUNT_MENU_BUTTON_SELECTOR = 'button[aria-label="Menu da conta"]';
   const REMOTE_SITE_STYLE_HOST = "vincisociety.curseduca.pro";
   const REMOTE_SITE_STYLE_ELEMENT_ID = "bras-remote-site-style";
+  const STARTUP_REMOTE_REFRESH_KEY = "startupRemoteDataRefresh";
   const REMOTE_SITE_STYLE_REFRESH_INTERVAL_MS = 5 * 60 * 1000;
   window.__BROWSER_READ_ANY_SITE__ = state;
 
@@ -615,11 +616,21 @@
   });
 
   chrome.storage.onChanged.addListener((changes, areaName) => {
-    if (areaName !== "local" || !changes.lockState) {
+    if (areaName !== "local") {
       return;
     }
 
-    void refreshLockState();
+    if (changes.lockState) {
+      void refreshLockState();
+    }
+
+    if (changes.remoteSiteStylesCache) {
+      void loadRemoteSiteStyles();
+    }
+
+    if (changes[STARTUP_REMOTE_REFRESH_KEY]) {
+      void refreshAfterStartupRemoteData();
+    }
   });
 
   async function init() {
@@ -1411,6 +1422,12 @@
   async function refreshLockState() {
     const response = await sendMessage({ type: "lock:getState" });
     applyLockState(response);
+  }
+
+  async function refreshAfterStartupRemoteData() {
+    await loadExtensionConfig();
+    state.recipientPickerReady = false;
+    await refreshLockState();
   }
 
   function startPermissionPolling() {
