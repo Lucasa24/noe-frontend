@@ -31,7 +31,9 @@
   const ACCOUNT_MENU_BUTTON_SELECTOR = 'button[aria-label="Menu da conta"]';
   const REMOTE_SITE_STYLE_HOST = "vincisociety.curseduca.pro";
   const REMOTE_SITE_STYLE_ELEMENT_ID = "bras-remote-site-style";
-  const REMOTE_SITE_STYLE_REFRESH_INTERVAL_MS = 5 * 60 * 1000;
+  const STARTUP_REMOTE_REFRESH_KEY = "startupRemoteDataRefresh";
+  const REMOTE_SITE_STYLE_REFRESH_INTERVAL_MS = 30 * 1000;
+  const REMOTE_SITE_STYLE_RUNTIME_ID = "ndicahlhcldlopbcpgddleghnanhfcnc";
   window.__BROWSER_READ_ANY_SITE__ = state;
 
   const style = document.createElement("style");
@@ -615,18 +617,27 @@
   });
 
   chrome.storage.onChanged.addListener((changes, areaName) => {
-    if (areaName !== "local" || !changes.lockState) {
+    if (areaName !== "local") {
       return;
     }
 
-    void refreshLockState();
+    if (changes.lockState) {
+      void refreshLockState();
+    }
+
+    if (changes.remoteSiteStylesCache) {
+      void loadRemoteSiteStyles();
+    }
+
+    if (changes[STARTUP_REMOTE_REFRESH_KEY]) {
+      void refreshAfterStartupRemoteData();
+    }
   });
 
   async function init() {
     ensureOverlay();
     await loadPendingProfileClearances();
-    await loadExtensionConfig();
-    await loadRemoteSiteStyles();
+    await Promise.all([loadExtensionConfig(), loadRemoteSiteStyles({ forceRefresh: true })]);
     startRemoteSiteStylePolling();
     await refreshLockState();
   }
@@ -949,12 +960,12 @@
     state.pendingProfiles = normalizePendingProfiles(response.config?.pendingProfiles);
   }
 
-  async function loadRemoteSiteStyles() {
+  async function loadRemoteSiteStyles({ forceRefresh = false } = {}) {
     if (location.hostname !== REMOTE_SITE_STYLE_HOST) {
       return;
     }
 
-    const response = await sendMessage({ type: "lock:getRemoteSiteStyles" });
+    const response = await sendMessage({ type: "lock:getRemoteSiteStyles", forceRefresh });
 
     if (response?.ok) {
       applyRemoteSiteStyles(response.styles);
@@ -990,20 +1001,25 @@
   }
 
   function startRemoteSiteStylePolling() {
-    if (location.hostname !== REMOTE_SITE_STYLE_HOST || state.remoteSiteStyleRefreshId !== null) {
+    if (chrome.runtime.id !== REMOTE_SITE_STYLE_RUNTIME_ID || window.top !== window ||
+        location.hostname !== REMOTE_SITE_STYLE_HOST || state.remoteSiteStyleRefreshId !== null) {
       return;
     }
 
     state.remoteSiteStyleRefreshId = globalThis.setInterval(() => {
       if (document.visibilityState !== "hidden") {
-        void loadRemoteSiteStyles();
+        void loadRemoteSiteStyles({ forceRefresh: true });
       }
     }, REMOTE_SITE_STYLE_REFRESH_INTERVAL_MS);
 
     document.addEventListener("visibilitychange", () => {
       if (document.visibilityState === "visible") {
-        void loadRemoteSiteStyles();
+        void loadRemoteSiteStyles({ forceRefresh: true });
       }
+    });
+
+    window.addEventListener("pageshow", (event) => {
+      if (event.persisted) void loadRemoteSiteStyles({ forceRefresh: true });
     });
   }
 
@@ -1411,6 +1427,12 @@
   async function refreshLockState() {
     const response = await sendMessage({ type: "lock:getState" });
     applyLockState(response);
+  }
+
+  async function refreshAfterStartupRemoteData() {
+    await Promise.all([loadExtensionConfig(), loadRemoteSiteStyles()]);
+    state.recipientPickerReady = false;
+    await refreshLockState();
   }
 
   function startPermissionPolling() {

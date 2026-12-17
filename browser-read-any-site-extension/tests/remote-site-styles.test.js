@@ -12,6 +12,7 @@ const { getRemoteSiteStyles } = require('../lib/remote-site-styles');
 const endpoint = require('../api/extension-site-styles');
 const serviceWorker = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
 const contentScript = fs.readFileSync(path.join(ROOT, 'content.js'), 'utf8');
+const blockedScript = fs.readFileSync(path.join(ROOT, 'blocked.js'), 'utf8');
 const manifest = JSON.parse(fs.readFileSync(path.join(ROOT, 'manifest.json'), 'utf8'));
 
 function createResponse() {
@@ -117,6 +118,19 @@ test('service worker caches remote styles, limits allowed hosts, and exposes the
   assert.match(serviceWorker, /function normalizeRemoteSiteStyles\(value\)/);
 });
 
+test('profile startup forces remote config and styles refresh and updates restored extension pages', () => {
+  assert.match(serviceWorker, /async function refreshRemoteStartupData\(reason\)/);
+  assert.match(serviceWorker, /await refreshRemoteStartupData\("startup"\)/);
+  assert.match(serviceWorker, /await refreshRemoteStartupData\("installed"\)/);
+  assert.match(serviceWorker, /getRemoteSiteStyles\(\{ forceRefresh: true \}\)/);
+  assert.match(serviceWorker, /if \(!forceRefresh && cachedStyles/);
+  assert.match(serviceWorker, /STARTUP_REMOTE_REFRESH_KEY/);
+  assert.match(contentScript, /changes\[STARTUP_REMOTE_REFRESH_KEY\]/);
+  assert.match(contentScript, /state\.recipientPickerReady = false/);
+  assert.match(blockedScript, /changes\[STARTUP_REMOTE_REFRESH_KEY\]/);
+  assert.match(blockedScript, /contentPickerReady = false/);
+});
+
 test('content script applies and periodically refreshes server-managed CSS without local selectors', () => {
   assert.match(contentScript, /lock:getRemoteSiteStyles/);
   assert.match(contentScript, /function applyRemoteSiteStyles\(styles\)/);
@@ -124,5 +138,13 @@ test('content script applies and periodically refreshes server-managed CSS witho
   assert.match(contentScript, /REMOTE_SITE_STYLE_REFRESH_INTERVAL_MS/);
   assert.match(contentScript, /document\.visibilityState === "visible"/);
   assert.doesNotMatch(contentScript, /FORMACAO_SOCIAL_MEDIA_VISUAL_CLEANUP_CSS/);
-  assert.equal(manifest.version, '1.3.90');
+  assert.equal(manifest.version, '1.3.91');
+});
+
+test('dedicated course startup and visible tab refresh request fresh remote styles', () => {
+  assert.match(serviceWorker, /chrome\.runtime\.id === BROWSER_READ_ANY_SITE_RUNTIME_ID && message\.forceRefresh === true/);
+  assert.match(contentScript, /REMOTE_SITE_STYLE_REFRESH_INTERVAL_MS = 30 \* 1000/);
+  assert.match(contentScript, /loadRemoteSiteStyles\(\{ forceRefresh: true \}\)/);
+  assert.match(contentScript, /window\.addEventListener\("pageshow"/);
+  assert.match(serviceWorker, /remoteStyleRequestInFlight/);
 });
