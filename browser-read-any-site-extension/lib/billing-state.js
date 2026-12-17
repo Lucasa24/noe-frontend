@@ -305,7 +305,6 @@ function toIsoTimestamp(value) {
 }
 
 module.exports = {
-  getPool,
   getLatestPayment,
   getLatestPaymentByBillingKey,
   isBillingStorageAvailable: hasBillingDatabase,

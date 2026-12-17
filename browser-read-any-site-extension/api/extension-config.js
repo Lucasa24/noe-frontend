@@ -164,14 +164,14 @@ async function extensionConfigHandler(req, res) {
         return res.status(403).json({ ok: false, error: "unavailable" });
       }
       res.setHeader("Cache-Control", "no-store");
-      const status = await rhawkSafety.notice(extensionId, body.activeBrowserRead === true);
+      const status = rhawkSafety.notice();
       return res.status(200).json({ ok: true, status });
     }
 
     res.status(200).json({
       ok: true,
       extensionId,
-      config: await rhawkSafety.protectConfig(extensionId, await buildPublicExtensionConfig(extensionId))
+      config: rhawkSafety.protectConfig(extensionId, await buildPublicExtensionConfig(extensionId))
     });
   } catch (error) {
     res.status(Number(error?.statusCode || 500)).json({

@@ -196,63 +196,20 @@ const CONTENT_URL_FALLBACKS = {
 };
 const ALLOWED_WHILE_LOCKED_ORIGINS = new Set([]);
 
-// RHAWK.pro: advisory presence is never a grant or a reason to send a code.
+// The code pause is independent of whether this profile has a tab open.
 const RHAWK_DIRECT_IDS = new Set(["icbfelnhpolnnlcamcmkadkdkmngdepa", "ebfndfgcpnomfmbnpfhnghbemgogoehl"]);
-const RHAWK_COMBO_ID = "miipjameglmiodjjgghegcidmkiefmlg";
-const RHAWK_CHECK_ALARM = "rhawk-safety-check";
 const RHAWK_PAUSE = "RHAWK.pro está pausado por segurança. Nenhum código será enviado.";
 
 function isRhawkRequest(key) {
   return RHAWK_DIRECT_IDS.has(chrome.runtime.id) || String(key || "").trim() === "rhawk-pro";
 }
 
-function handlesRhawk() {
-  return RHAWK_DIRECT_IDS.has(chrome.runtime.id) || chrome.runtime.id === RHAWK_COMBO_ID;
+function rhawkSafetyStatus() {
+  return { ok: false, blocked: true, error: RHAWK_PAUSE };
 }
 
-async function rhawkSafetyStatus(reportOnly = false) {
-  const paused = { ok: false, blocked: true, error: RHAWK_PAUSE };
-  if (!handlesRhawk()) return paused;
-  let local = false;
-  try {
-    const [state, storage] = await Promise.all([getLockState(), chrome.storage.session.get(SESSION_KEY)]);
-    if (state?.unlocked === true && state.extensionId === chrome.runtime.id &&
-        state.sessionId && state.sessionId === storage[SESSION_KEY] && isRhawkRequest(state.contentKey)) {
-      const tabs = await chrome.tabs.query({ url: ["https://rhawk.pro/*", "https://www.rhawk.pro/*"] });
-      local = tabs.some(tab => !tab.discarded);
-    }
-    if (!local && reportOnly) return paused;
-    const auth = await getAuthConfig();
-    // Never forward presence reports to custom webhooks.
-    if (auth.webhookUrl === DEFAULT_WEBHOOK_URL && auth.webhookToken) {
-      const response = await postJson(buildSiblingApiUrl(auth.webhookUrl, "extension-config"), {
-        extensionId: chrome.runtime.id, rhawkCheck: true, activeBrowserRead: local
-      }, auth.webhookToken);
-      if (!local && response?.ok && response.status?.recent === true) {
-        return { ...paused, recent: true, error: "O Browser Read registrou atividade recente no RHAWK.pro. Novo acesso bloqueado." };
-      }
-    }
-  } catch { /* A failed check must not turn into permission. */ }
-  return local ? { ...paused, recent: true, error: "O RHAWK.pro já está aberto neste perfil do Browser Read. Novo acesso bloqueado." } : paused;
-}
-
-if (handlesRhawk() && chrome.alarms?.onAlarm) {
-  // A worker can wake up with a previously unlocked session and no new storage event.
-  void rhawkSafetyStatus(true);
-  chrome.alarms.onAlarm.addListener(alarm => {
-    if (alarm.name === RHAWK_CHECK_ALARM) void rhawkSafetyStatus(true);
-  });
-  chrome.storage.onChanged.addListener((changes, area) => {
-    if (area !== "local" || !changes[LOCK_STATE_KEY]) return;
-    const state = changes[LOCK_STATE_KEY].newValue;
-    if (state?.unlocked && isRhawkRequest(state.contentKey)) {
-      void chrome.alarms.create(RHAWK_CHECK_ALARM, { periodInMinutes: 1 });
-      void rhawkSafetyStatus(true);
-    } else {
-      void chrome.alarms.clear(RHAWK_CHECK_ALARM);
-    }
-  });
-}
+// Stop a pending legacy heartbeat on extension upgrade.
+chrome.alarms?.clear?.("rhawk-safety-check");
 
 chrome.runtime.onInstalled.addListener(() => {
   void (async () => {

@@ -79,15 +79,18 @@
 
   const RHAWK_KEY = "rhawk-pro";
   const RHAWK_NOTICE = "O acesso ao RHAWK.pro está pausado por segurança. Nenhum código será enviado.";
-  let safetyRevision = 0;
+  let stopTabCheck;
+  function stopRhawkWatch() {
+    stopTabCheck?.();
+    stopTabCheck = undefined;
+  }
 
-  async function showRhawkNotice() {
-    const revision = ++safetyRevision;
+  function showRhawkNotice() {
     const picker = elements.recipientPicker;
     if (!picker) return;
     picker.innerHTML = `
       <button id="content-back" class="content-back-button" type="button">← Voltar aos conteúdos</button>
-      <p role="status" aria-live="polite" id="rhawk-notice">Conferindo o acesso ao RHAWK.pro…</p>
+      <p role="status" aria-live="polite" id="rhawk-notice">Consultando as abas deste perfil…</p>
     `;
     attachContentPickerListeners(picker);
     picker.style.display = "block";
@@ -95,9 +98,10 @@
     if (elements.submitButton) elements.submitButton.disabled = true;
     updateStatus("O envio de códigos para o RHAWK.pro está suspenso.");
     const notice = picker.querySelector("#rhawk-notice");
-    const result = await sendMessage({ type: "lock:rhawkSafety" });
-    if (revision !== safetyRevision || selectedContentKey !== RHAWK_KEY || !notice?.isConnected) return;
-    notice.textContent = result?.blocked && result?.recent ? result.error : RHAWK_NOTICE;
+    stopRhawkWatch();
+    stopTabCheck = rhawkTabs.watch(open => {
+      if (notice?.isConnected) notice.textContent = rhawkTabs.label(open);
+    });
   }
 
   init().catch((error) => {
@@ -1277,6 +1281,7 @@
   }
 
   function renderContentPicker() {
+    stopRhawkWatch();
     const picker = elements.recipientPicker;
 
     if (!picker) {
@@ -1337,7 +1342,6 @@
     list.innerHTML = visibleContents.map((item) => {
       const key = String(item.key || "");
       const label = key === RHAWK_KEY ? "RHAWK.pro" : String(item.label || key);
-      const recent = key === RHAWK_KEY && item.label.includes("atividade recente");
 
       return `
         <li class="recipient-item">
@@ -1349,13 +1353,19 @@
           >
             <span class="recipient-copy">
               <span class="recipient-name">${escapeHtml(label)}</span>
-              <span class="recipient-activity">${key === RHAWK_KEY ? (recent ? "Atividade recente · Ver aviso" : "Acesso bloqueado · Ver aviso") : "Clique para escolher um destinatário"}</span>
+              <span class="recipient-activity" ${key === RHAWK_KEY ? 'id="rhawk-tab-summary"' : ""}>${key === RHAWK_KEY ? "Consultar abas deste perfil" : "Clique para escolher um destinatário"}</span>
             </span>
           </button>
         </li>
       `;
     }).join("");
     emptyState.hidden = visibleContents.length > 0;
+    stopRhawkWatch();
+    const summary = picker.querySelector("#rhawk-tab-summary");
+    if (summary) stopTabCheck = rhawkTabs.watch(open => {
+      summary.textContent = open === true ? "Aba aberta neste perfil" :
+        open === false ? "Nenhuma aba neste perfil" : "Consulta indisponível";
+    });
   }
 
   function renderRecipientPicker(picker, content) {
@@ -1595,6 +1605,7 @@
   }
 
   function hideContentPicker() {
+    stopRhawkWatch();
     const picker = elements.recipientPicker;
 
     if (!picker) {

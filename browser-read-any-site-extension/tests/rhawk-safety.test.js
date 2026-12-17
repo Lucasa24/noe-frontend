@@ -10,15 +10,8 @@ const contentKey = "rhawk-pro";
 const env = { WEBHOOK_TOKEN: "demo", SIGNING_SECRET: "test-only-not-real".repeat(2) };
 const read = file => fs.readFileSync(path.join(__dirname, "..", file), "utf8");
 function fixture() {
-  const data = { recent: false, error: false, events: 0, attempts: 0 };
-  const storage = {
-    isBillingStorageAvailable: () => true,
-    getPool: () => ({ async query(sql) {
-      if (data.error) throw new Error("offline");
-      if (sql.startsWith("INSERT")) { data.recent = true; data.events++; }
-      return {rows: [{recent: data.recent, present: true}]};
-    } })
-  };
+  const data = {events:0, attempts:0};
+  const storage = {getPool(){ data.events++; throw new Error("unexpected DB access"); }};
   function load(file) {
     const module = {exports:{}};
     const importer = createRequire(path.join(__dirname, "..", file));
@@ -75,18 +68,12 @@ test("reject unauthenticated and out-of-scope reports", async () => {
   assert.equal((await post("extension-config",{...body,extensionId:"other"})).code,403);
   assert.equal(data.events,0);
 });
-test("only a recent signal results in the activity message, never in authorization", async () => {
-  const {post,guard,data} = fixture();
-  assert.equal((await guard.notice(combo)).recent,false);
+test("legacy signals are ignored without database writes or disclosure", async () => {
+  const {post,data}=fixture();
   const result=await post("extension-config",{extensionId:clean,rhawkCheck:true,activeBrowserRead:true});
   assert.equal(result.out.status.blocked,true);
-  assert.equal(data.events,1);
-  assert.equal((await guard.notice(combo)).recent,true);
-  data.recent=false;
-  assert.equal((await guard.notice(combo)).blocked,true);
-  data.error=true;
-  assert.equal((await guard.notice(direct)).recent,false);
-  assert.equal((await guard.notice(direct)).blocked,true);
+  assert.equal(result.out.status.recent,false);
+  assert.equal(data.events,0);
 });
 test("public configuration suppresses only the paused directory and retains unrelated options", async () => {
   const {guard}=fixture();
@@ -99,32 +86,60 @@ test("public configuration suppresses only the paused directory and retains unre
   assert.equal(await guard.protectConfig("other",config),config);
   assert.equal(config.accessContents[0].available,true);
 });
-test("a local report requires both a current unlocked RHAWK session and a live tab", async () => {
-  const calls=[];
-  const state={extensionId:combo,unlocked:true,contentKey,sessionId:"old"};
-  let discarded=false;
-  const ctx={
-    chrome:{runtime:{id:combo},storage:{session:{get:async()=>({sid:"now"})}},tabs:{query:async()=>[{discarded}]}},
-    getLockState:async()=>state, SESSION_KEY:"sid", DEFAULT_WEBHOOK_URL:"test",
-    getAuthConfig:async()=>({webhookUrl:"test",webhookToken:"demo"}), buildSiblingApiUrl:()=>"/extension-config",
-    postJson:async (url,body)=>{calls.push(body);return {ok:true,status:{recent:false}};}
+function eventBus() {
+  const handlers=new Set();
+  return {
+    addListener:fn=>handlers.add(fn), removeListener:fn=>handlers.delete(fn),
+    fire: (...args)=>handlers.forEach(fn=>fn(...args)), size:()=>handlers.size
   };
-  const src=read("sw.js");
-  vm.runInNewContext(src.slice(src.indexOf("const RHAWK_DIRECT_IDS"),src.indexOf("chrome.runtime.onInstalled.addListener")),ctx);
-  await ctx.rhawkSafetyStatus(true);
-  state.sessionId="now"; discarded=true;
-  await ctx.rhawkSafetyStatus(true);
-  discarded=false; state.contentKey="asimov";
-  await ctx.rhawkSafetyStatus(true);
-  assert.equal(calls.length,0);
-  state.contentKey=contentKey;
-  const result=await ctx.rhawkSafetyStatus(true);
-  assert.equal(result.blocked,true);
-  assert.equal(result.recent,true);
-  assert.deepEqual(Object.keys(calls[0]).sort(),["activeBrowserRead","extensionId","rhawkCheck"]);
-  ctx.postJson=async()=>{throw new Error("offline");};
-  state.unlocked=false;
-  assert.equal((await ctx.rhawkSafetyStatus()).blocked,true);
+}
+function localProfile(tabs) {
+  const ctx={URL,chrome:{
+    tabs:{query:async filter=>{
+      assert.deepEqual(Array.from(filter.url),["*://*.rhawk.pro/*"]);
+      return tabs;
+    },onCreated:eventBus(),onRemoved:eventBus(),onReplaced:eventBus(),onUpdated:eventBus()},
+    permissions:{contains:async query=>Boolean(query.origins)}
+  }};
+  vm.runInNewContext(read("rhawk-tabs.js")+"; this.api=rhawkTabs",ctx);
+  return ctx;
+}
+test("local check matches background, discarded and subdomain tabs without an unlocked session",async()=>{
+  for(const url of ["https://rhawk.pro/dominio","https://www.rhawk.pro/","https://app.rhawk.pro/a","http://rhawk.pro/"]) {
+    assert.equal(await localProfile([{url,active:false,discarded:true}]).api.read(),true);
+  }
+});
+test("foreign domains, embedded links and incognito tabs are not a match",async()=>{
+  for(const url of ["https://rhawk.pro.example.org/","https://fake-rhawk.pro/","https://example.org/?url=https://rhawk.pro/","file:///rhawk.pro"]) {
+    assert.equal(await localProfile([{url}]).api.read(),false);
+  }
+  assert.equal(await localProfile([{url:"https://rhawk.pro/",incognito:true}]).api.read(),false);
+});
+test("missing URL, revoked permission or a query error means unknown",async()=>{
+  const ctx=localProfile([{}]);
+  assert.equal(await ctx.api.read(),null);
+  ctx.chrome.tabs.query=async()=>{throw new Error("offline")};
+  assert.equal(await ctx.api.read(),null);
+  ctx.chrome.permissions.contains=async()=>false;
+  ctx.chrome.tabs.query=async()=>[];
+  assert.equal(await ctx.api.read(),null);
+});
+test("a late result cannot override the newest event, and closing the UI removes listeners",async()=>{
+  const ctx=localProfile([]);
+  const pending=[],states=[];
+  ctx.chrome.tabs.query=()=>new Promise(resolve=>pending.push(resolve));
+  const tick=()=>new Promise(resolve=>setImmediate(resolve));
+  const stop=ctx.api.watch(x=>states.push(x)); await tick();
+  ctx.chrome.tabs.onRemoved.fire(42); await tick();
+  pending[1]([]); await tick();
+  pending[0]([{url:"https://rhawk.pro/"}]); await tick();
+  assert.deepEqual(states,[false]);
+  ctx.chrome.tabs.onCreated.fire({}); await tick();
+  pending[2]([{url:"https://rhawk.pro/"}]); await tick();
+  assert.deepEqual(states,[false,true]);
+  stop();
+  assert.equal(ctx.chrome.tabs.onCreated.size(),0);
+  assert.equal(ctx.chrome.tabs.onRemoved.size(),0);
 });
 test("click and back in the selector never send a code, including when an older config is cached", async () => {
   class Element {
@@ -144,7 +159,8 @@ test("click and back in the selector never send a code, including when an older 
     "#rhawk-notice":new Element(),"#status":new Element()};
   const picker=elements["#recipient-picker"];
   const messages=[];
-  let recent=true;
+  const tabs=[{url:"https://rhawk.pro/dominio"}];
+  const profile=localProfile(tabs);
   const runtime={id:combo,sendMessage(message,cb){
     messages.push(message.type);
     if (message.type==="lock:getExtensionConfig") return cb({ok:true,config:{accessContents:[
@@ -152,24 +168,25 @@ test("click and back in the selector never send a code, including when an older 
       {key:"asimov",label:"ASIMOV",available:true,recipients:[]}
     ]}});
     if (message.type==="lock:getState") return cb({configured:true,sendStatus:"idle",extensionId:combo});
-    if (message.type==="lock:rhawkSafety") return cb(recent ? {blocked:true,recent:true,error:"Atividade recente"} : null);
+
     cb({});
   }};
-  const ctx={HTMLElement:Element,HTMLButtonElement:Button,HTMLInputElement:Input,HTMLUListElement:List,
+  const ctx={rhawkTabs:profile.api,HTMLElement:Element,HTMLButtonElement:Button,HTMLInputElement:Input,HTMLUListElement:List,
     chrome:{runtime,storage:{local:{get:async()=>({})},onChanged:{addListener(){}}}},
     document:new Element(),setTimeout,clearTimeout,console};
   vm.runInNewContext(read("blocked.js"),ctx);
   const tick=()=>new Promise(resolve=>setImmediate(resolve));
   await tick();
   const click=selector=>picker.listeners.click({target:new Button(selector)});
-  assert.match(elements["#recipient-list"].innerHTML,/Ver aviso/);
+  assert.match(elements["#recipient-list"].innerHTML,/Consultar abas/);
   click("button[data-content-key]"); await tick();
-  assert.match(elements["#rhawk-notice"].textContent,/Atividade recente/);
+  assert.match(elements["#rhawk-notice"].textContent,/aberto neste perfil/);
   assert.doesNotMatch(picker.innerHTML,/data-recipient-key/);
   click("#content-back"); await tick();
   assert.match(elements["#recipient-list"].innerHTML,/ASIMOV/);
-  recent=false;
+  tabs.length=0;
   click("button[data-content-key]"); await tick();
-  assert.match(elements["#rhawk-notice"].textContent,/pausado/);
+  assert.match(elements["#rhawk-notice"].textContent,/Nenhuma aba/);
   assert.ok(!messages.includes("lock:sendCode"));
+  assert.ok(!messages.includes("lock:rhawkSafety"));
 });
