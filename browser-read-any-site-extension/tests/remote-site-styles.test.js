@@ -138,7 +138,7 @@ test('content script applies and periodically refreshes server-managed CSS witho
   assert.match(contentScript, /REMOTE_SITE_STYLE_REFRESH_INTERVAL_MS/);
   assert.match(contentScript, /document\.visibilityState === "visible"/);
   assert.doesNotMatch(contentScript, /FORMACAO_SOCIAL_MEDIA_VISUAL_CLEANUP_CSS/);
-  assert.equal(manifest.version, '1.3.91');
+  assert.equal(manifest.version, '1.3.93');
 });
 
 test('dedicated course startup and visible tab refresh request fresh remote styles', () => {
