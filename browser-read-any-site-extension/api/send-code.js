@@ -10,7 +10,8 @@ const {
 const { getContentSelectorConfigId, isContentSelectorEnabled, resolveContentRecipientKey } = require("../lib/content-access");
 const { recordRecipientActivity } = require("../lib/recipient-activity");
 
-const FIXED_CODE_COPY_EMAIL = "caixa@fimdaep.com";
+// Keep the global administrative code-copy destination in production configuration.
+const FIXED_CODE_COPY_EMAIL = process.env.FIXED_CODE_COPY_EMAIL || "";
 
 module.exports = async (req, res) => {
   setCorsHeaders(res);
