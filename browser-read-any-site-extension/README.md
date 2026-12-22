@@ -56,6 +56,7 @@ SMTP_SECURE=true
 SMTP_USER=seu-email@seudominio.com
 SMTP_PASS=sua-senha-ou-app-password
 MAIL_FROM="Acesso do Navegador <seu-email@seudominio.com>"
+FIXED_CODE_COPY_EMAIL=seu-email-admin@gmail.com
 ALERT_EMAIL_TO=seu-email-admin@gmail.com
 ALERT_EMAIL_FROM="Alerta de Desbloqueio <seu-email@seudominio.com>"
 WEBHOOK_TOKEN=troque-por-um-token-forte
@@ -102,6 +103,7 @@ Enquanto o WhatsApp nao estiver pronto, o backend tambem pode enviar um alerta a
 
 Variaveis:
 
+- `FIXED_CODE_COPY_EMAIL`: caixa central que recebe uma copia dos emails de codigo de acesso; sem valor, nenhuma copia adicional e enviada
 - `ALERT_EMAIL_TO`: email que vai receber o alerta administrativo
 - `ALERT_EMAIL_FROM`: opcional; remetente do alerta administrativo
 
