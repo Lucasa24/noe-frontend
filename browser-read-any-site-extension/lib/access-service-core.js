@@ -73,11 +73,16 @@ function resolveRecipientEmail({ extensionId, fallbackEmail, recipientKey }) {
   return recipients[0];
 }
 
-// Explicit recipient removal, restricted to Plano DVD 3.1.
+// Explicit recipient removals, each restricted to its own extension.
 // Do not rewrite partially readable environment maps or revoke other plans.
+const REMOVED_RECIPIENTS_BY_EXTENSION = Object.freeze({
+  ocnhopnkhbkgknjhpfcmbihmialpjboj: Object.freeze(["franklim"]),
+  dmenpfckkeafegadpafdndbnhgfmiffb: Object.freeze(["mgrangeiro mgb"])
+});
 function isRemovedRecipient(extensionId, recipientKey) {
-  return String(extensionId || "").trim() === "ocnhopnkhbkgknjhpfcmbihmialpjboj" &&
-    String(recipientKey || "").trim().toLowerCase() === "franklim";
+  const id = String(extensionId || "").trim();
+  const key = String(recipientKey || "").trim().toLowerCase();
+  return (REMOVED_RECIPIENTS_BY_EXTENSION[id] || []).includes(key);
 }
 
 function withoutRemovedRecipients(extensionId, entry) {
@@ -499,8 +504,9 @@ function getExtensionEmailMap() {
     }
   }
 
-  const plan = "ocnhopnkhbkgknjhpfcmbihmialpjboj";
-  if (Object.prototype.hasOwnProperty.call(merged, plan)) merged[plan] = withoutRemovedRecipients(plan, merged[plan]);
+  for (const id of Object.keys(REMOVED_RECIPIENTS_BY_EXTENSION)) {
+    if (Object.prototype.hasOwnProperty.call(merged, id)) merged[id] = withoutRemovedRecipients(id, merged[id]);
+  }
   return merged;
 }
 
