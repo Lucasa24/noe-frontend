@@ -147,6 +147,7 @@ function resolveRecipientTargets({ extensionId, fallbackEmail, recipientKey }) {
 }
 
 const RECIPIENT_DISPLAY_NAMES = Object.freeze({
+  "mgrangeiro mgb": "Matheus",
   "andre": "André",
   "liamgton@gmail.com": "Clayton",
   "ramondepicos@gmail.com": "Ramon",
