@@ -118,7 +118,7 @@ function getAccessContentsForExtension(extensionId) {
     return [{
       key: FLOWGRAMMERS_CONTENT_KEY,
       label: "Combo Flowgrammers PRO",
-      url: "https://app.flowgrammers.com.br/",
+      url: "https://app.flowgrammers.tech/",
       allowedRecipientNames: listRecipientsForExtension(FLOWGRAMMERS_BROWSER_READ_RUNTIME_ID)
         .map((recipient) => recipient.key)
     }];

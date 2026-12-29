@@ -22,7 +22,7 @@ test('Flowgrammers shows exactly its own named course and all existing MAP recip
   const item = contents[0];
   assert.equal(item.key,key);
   assert.equal(item.label,'Combo Flowgrammers PRO');
-  assert.equal(item.url,'https://app.flowgrammers.com.br/');
+  assert.equal(item.url,'https://app.flowgrammers.tech/');
   assert.equal(item.available,true);
   assert.deepEqual(item.recipients,service.listRecipientsForExtension(id).map(({key,label})=>({key,label})));
   assert.equal(item.recipients.find(r=>r.key===legacy)?.label,'Adriel');
